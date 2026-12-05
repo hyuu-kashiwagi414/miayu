@@ -1,0 +1,15 @@
+# Supabase CLI 用の設定（関数ごとのログイン確認）
+# threads-callback は Threads から直接戻ってくるので、ログイン確認をしない（state で本人確認する）
+# publish-due は GitHub Actions から呼ぶので、ログイン確認の代わりに x-cron-secret で守る
+
+[functions.threads-callback]
+verify_jwt = false
+
+[functions.publish-due]
+verify_jwt = false
+
+[functions.threads-auth]
+verify_jwt = true
+
+[functions.ai]
+verify_jwt = true

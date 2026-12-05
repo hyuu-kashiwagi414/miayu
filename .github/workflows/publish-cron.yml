@@ -1,0 +1,24 @@
+# 10分ごとに「予約時刻を過ぎた投稿」を Threads に投稿する（無料のGitHub Actionsで動かす）
+# GitHub の都合で数分〜十数分遅れることがあります。
+name: 自動投稿のチェック
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 予約投稿を実行
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl -fsS -X POST "$SUPABASE_URL/functions/v1/publish-due" \
+            -H "x-cron-secret: $CRON_SECRET" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Content-Type: application/json" -d '{}'

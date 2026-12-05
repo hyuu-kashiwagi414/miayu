@@ -1,0 +1,5 @@
+web/config.js
+supabase/.temp/
+supabase/.branches/
+.env
+node_modules/

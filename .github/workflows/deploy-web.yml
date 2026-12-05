@@ -1,0 +1,40 @@
+# 画面（web/）を GitHub Pages に公開する
+name: 画面を公開
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/deploy-web.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: config.js を作る
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: |
+          test -n "$SUPABASE_URL" || { echo "リポジトリの Variables に SUPABASE_URL を設定してください"; exit 1; }
+          test -n "$SUPABASE_ANON_KEY" || { echo "リポジトリの Variables に SUPABASE_ANON_KEY を設定してください"; exit 1; }
+          printf 'window.MIAYU_CONFIG = {supabaseUrl: "%s", supabaseAnonKey: "%s"};\n' "$SUPABASE_URL" "$SUPABASE_ANON_KEY" > web/config.js
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: deployment
+        uses: actions/deploy-pages@v4

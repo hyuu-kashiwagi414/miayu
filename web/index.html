@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Miayu</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Miayu">
+<meta name="theme-color" content="#e5c5c0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style id="css">
+/* VOICE: a stylist's own booking book: calm, practical, quick on a phone between clients
+   IDEA: the salon's reservation ledger: open days ringed, booked days filled in sage
+   PICTURE: the month calendar itself, at the top; story images drawn from the same data
+   COLOUR and TYPE: Herbal Pink palette: pink band, off-white page, sage actions, dusty rose deadlines
+   LAYOUT: one column, tabs at the bottom like a phone app, sheets for forms */
+:root{color-scheme:light dark;--bg:light-dark(#f8f4f1,#1f1b1a);--ink:light-dark(#3b322e,#f1e9e5);--mute:light-dark(#7d706a,#b5a8a2);--line:light-dark(#e8ddd8,#3d3533);--card:light-dark(#ffffff,#2a2523);--tint:light-dark(#f3ece8,#2f2a28);--pink:#e5c5c0;--rose:#c7aba5;--sage:#91a687;--sage2:#b4c4ac;--band:light-dark(#5f7356,#6f8564);--acc:light-dark(#94625b,#e2b9b2);--soft:light-dark(#f6e6e3,#3d2f2d);--ok:light-dark(#5f7356,#b4c4ac);--full:light-dark(#edf1e9,#29302a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(150px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-appearance:none;appearance:none;touch-action:manipulation;color:inherit}
+input,select,textarea{border-radius:0}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{background:var(--pink);color:#3b322e;padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
+header h1{margin:0;font-size:19px;line-height:1.2;font-weight:900}
+header p{margin:2px 0 0;font-size:13px;opacity:.8}
+.save{float:right;font-size:13px;opacity:.75;margin-top:4px}
+main{max-width:640px;margin:0 auto;padding:12px 12px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:700;min-height:58px}
+nav.tabs a[aria-current] svg{background:light-dark(#e6eee1,#33402f);border-radius:12px;padding:2px 12px;box-sizing:content-box}
+nav.tabs a svg{width:22px;height:22px}
+nav.tabs a[aria-current]{color:var(--band)}
+h2{font-size:18px;margin:22px 0 10px;line-height:1.3}
+.month{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.month b{font-size:20px}
+.icon{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px;line-height:1}
+.cal{touch-action:pan-y;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.cal .wd{font-size:12px;text-align:center;padding:6px 0;color:var(--mute);background:var(--tint);font-weight:700}
+.cal .wd:first-child{color:var(--acc)}
+.day{position:relative;min-height:70px;border:0;border-top:1px solid var(--line);border-left:1px solid var(--line);background:none;padding:4px 1px 5px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.day:nth-child(7n+1){border-left:0}
+.day.out{opacity:.35}
+.day .hd{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+.day .n{font-size:13px;font-weight:700;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;line-height:1}
+.day.today .n{background:var(--ink);color:var(--bg)}
+.day.booked{background:var(--full)}
+.day.booked.sel{background:var(--soft)}
+.day.sel{background:var(--soft)}
+.day.full{background:var(--full)}
+.day.full.sel{background:var(--soft)}
+.ring{width:11px;height:11px;border-radius:50%;border:2px solid;display:inline-block}
+.dl{font-size:11px;line-height:1.25;background:var(--rose);color:#3b2a27;border-radius:4px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.bk{font-size:11px;line-height:1.3;background:var(--band);color:#fff;border-radius:4px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.dots{display:flex;flex-wrap:wrap;gap:3px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.dot.past{opacity:.4}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--mute);margin:8px 2px 0}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.perday{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin:10px 2px 0;flex-wrap:wrap}
+.agenda{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:4px 14px 10px;background:var(--card)}
+.row{display:grid;grid-template-columns:68px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.agenda h2+.row{border-top:0}
+.row .t{font-size:19px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row .t.s{font-size:14px}
+.row.book{background:var(--full);margin:0 -14px;padding:10px 14px}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:22px;padding:0 6px;border-radius:6px;color:#fff;font-size:12px;font-weight:900;margin-right:6px;vertical-align:1px;white-space:nowrap}
+.ty{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;border:1.5px solid;white-space:nowrap}
+.txt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px}
+.txt.full{display:block;white-space:pre-wrap;-webkit-line-clamp:unset}
+.meta{font-size:13px;color:var(--mute)}
+.cards{display:grid;gap:12px}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
+.card.off{background:var(--tint)}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.ttl{font-weight:700;font-size:17px}
+.st{font-size:12px;font-weight:700;border-radius:20px;padding:2px 10px;background:var(--sage);color:#1f2b1b;white-space:nowrap}
+.st.end{background:var(--line);color:var(--mute)}
+.left{font-size:13px;font-weight:700;color:var(--acc);white-space:nowrap}
+.left.okk{color:var(--ok)}
+dl.cond{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:6px 10px;margin:10px 0;font-size:14px}
+dl.cond dt{color:var(--mute);font-weight:700}
+dl.cond dd{margin:0}
+.bar{height:8px;background:var(--tint);border-radius:4px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--rose);border-radius:4px}
+.bar i.full{background:var(--sage)}
+.ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cnt{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;margin-right:auto}
+.cnt small{font-size:14px;color:var(--mute);font-weight:500}
+.btn{-webkit-appearance:none;appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.btn svg{flex:none}
+.btn:active{transform:scale(.98)}
+.btn.sm{min-height:42px;padding:0 10px;font-size:14px;border-radius:11px}
+.btn.pri{background:var(--sage);border-color:var(--sage);color:#1f2b1b}
+.btn.dark{background:var(--band);border-color:var(--band);color:#fff}
+.btn.ghost{background:transparent}
+.btn.wide{width:100%}
+.adds{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0}
+.adds .btn.dark{grid-column:1/-1}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:700}
+.chip[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.chip.taken{opacity:.55;text-decoration:line-through}
+.note{background:var(--tint);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--mute);margin:0 0 12px}
+.warn{background:var(--soft);color:var(--acc);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700}
+.leads{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.leads h4{margin:0 0 4px;font-size:14px}
+.lead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0}
+.lead b{font-size:15px}
+.ls{min-height:40px;border-radius:17px;border:1px solid var(--line);background:var(--soft);color:var(--acc);font-size:13px;font-weight:700;padding:0 12px}
+.ls.fix{background:var(--sage2);border-color:var(--sage2);color:#1f2b1b}
+.grp{font-size:14px;color:var(--mute);margin:18px 0 6px;font-weight:700}
+.post{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--card)}
+.post.next{border-color:var(--sage);box-shadow:0 0 0 1px var(--sage)}
+.post .when{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.post .when b{font-size:18px;font-variant-numeric:tabular-nums}
+.tag{font-size:12px;border-radius:6px;padding:1px 6px;background:var(--soft);color:var(--acc);font-weight:700}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}
+.stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+.post .ctl{margin-top:8px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumb{position:relative;width:76px;height:76px;padding:0;border:0;background:none;border-radius:10px}
+.thumb img{width:76px;height:76px;object-fit:cover;border-radius:10px;display:block;border:1px solid var(--line)}
+.thumb .x{position:absolute;top:-8px;right:-8px;width:30px;height:30px;border-radius:50%;border:2px solid var(--card);background:var(--band);color:#fff;font-size:16px;line-height:1;padding:0}
+.addph{width:76px;height:76px;border-radius:10px;border:1.5px dashed var(--mute);display:grid;place-items:center;text-align:center;font-size:12px;color:var(--mute);font-weight:700;cursor:pointer;line-height:1.3}
+.addph input{position:absolute;opacity:0;width:1px;height:1px}
+.tplbar{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 12px;background:var(--card)}
+.story{display:block;width:100%;max-width:240px;aspect-ratio:9/16;border-radius:12px;margin:0 auto;background:var(--tint);box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.tplgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tpl{border:2px solid var(--line);border-radius:14px;padding:8px;background:var(--card);text-align:left;display:grid;gap:6px}
+.tpl[aria-pressed=true]{border-color:var(--sage);background:light-dark(#f2f6ef,#29302a)}
+.tpl canvas{width:100%;aspect-ratio:9/16;border-radius:8px;display:block}
+.tpl b{font-size:14px}
+.tpl .meta{font-size:12px;line-height:1.4}
+.tpl .on{font-size:12px;font-weight:700;color:var(--band)}
+.bigimg{display:block;max-width:100%;max-height:60vh;margin:0 auto;border-radius:12px}
+.chat{display:flex;flex-direction:column;gap:10px;min-height:40vh}
+.msg{max-width:88%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;font-size:15px}
+.msg.u{align-self:flex-end;background:var(--band);color:#fff;border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:var(--tint);border-bottom-left-radius:4px}
+.ask{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));display:flex;gap:8px;margin-top:12px;background:var(--bg);padding:8px 0}
+.ask input{flex:1;min-height:48px;border-radius:24px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-size:16px}
+.ask .btn{border-radius:24px}
+dialog{border:0;padding:0;width:100%;max-width:560px;max-height:92vh;margin:auto auto 0;border-radius:22px 22px 0 0;background:var(--card);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+@media(min-width:700px){dialog{margin:auto;border-radius:20px}}
+dialog::backdrop{background:rgba(10,15,25,.5)}
+form.f,.f{padding:10px 16px 0;display:grid;gap:12px}
+.f h3{margin:0;font-size:18px}
+.f h4{margin:6px 0 -4px;font-size:14px;color:var(--mute)}
+label{display:grid;gap:4px;font-size:14px;font-weight:700}
+.f input:not([type=checkbox]):not([type=file]),.f select,.f textarea,.perday select,.hzsel{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;min-width:0;width:100%;min-height:48px;margin:0;border-radius:12px;border:1px solid var(--line);background-color:var(--bg);color:var(--ink);padding:10px 12px;font-size:16px;font-weight:400;line-height:1.4}
+.f textarea{line-height:1.6}
+.f select,.perday select,.hzsel{padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237d706a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.f input[type=date],.f input[type=time]{text-align:left;height:48px}
+.f input::-webkit-date-and-time-value{text-align:left;margin:0}
+.f input::-webkit-calendar-picker-indicator{opacity:.55}
+input[type=checkbox]{accent-color:var(--band);width:22px;height:22px;margin:0;flex:none}
+.perday select,.hzsel{width:auto;min-width:120px}
+.f textarea{min-height:120px;resize:vertical}
+.f textarea.s{min-height:70px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.wk{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.wk label{display:flex;flex-direction:row;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--line);border-radius:10px;font-weight:700;cursor:pointer;position:relative}
+.wk label:has(input:checked){background:var(--band);color:#fff;border-color:var(--band)}
+.wk input[type=checkbox]{position:absolute;opacity:0;width:1px;height:1px}
+.tm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;width:100%}
+
+
+.check{display:flex;flex-direction:row;gap:8px;align-items:center}
+.check{min-height:44px;font-size:15px}
+.acts{display:flex;gap:8px;justify-content:flex-end;position:sticky;bottom:0;z-index:3;background:var(--card);margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.acts .btn{flex:1}
+.acts .btn.del{flex:none}
+.acts .del{margin-right:auto;color:var(--acc)}
+.toast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#3b322e;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+header{position:relative}
+.gear{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top));width:44px;height:44px;display:grid;place-items:center;color:#3b322e;border-radius:50%}
+header .save{float:none;position:absolute;right:62px;top:calc(22px + env(safe-area-inset-top));margin:0}
+.autost{margin:8px 0 0;font-size:13px;font-weight:700;color:var(--mute)}
+.autost.ok{color:var(--band)}
+label.btn input[type=file]{display:none}
+.aibox{border:1.5px solid var(--sage);border-radius:16px;padding:14px;background:light-dark(#f4f7f1,#262c25);display:grid;gap:10px;margin:0 0 14px}
+.aih{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.aih b{font-size:16px}
+.aih .meta{flex-basis:100%;margin-top:-4px}
+.aiic{width:26px;height:26px;border-radius:50%;background:var(--sage);color:#1f2b1b;display:grid;place-items:center;font-size:14px}
+.aibox textarea{-webkit-appearance:none;appearance:none;width:100%;min-height:84px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 12px;font-size:16px;line-height:1.6;resize:vertical}
+.aibox .chips{margin:0}
+.aibox label{font-size:13px}
+.aisel{-webkit-appearance:none;appearance:none;width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237d706a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center;color:var(--ink);padding:0 36px 0 12px;font-size:16px}
+.post.draft{border:1.5px dashed var(--sage);background:light-dark(#fbfcfa,#262c25)}
+.tag.wait{background:var(--pink);color:#4a2f2a}
+.pm.drf{background:transparent!important;box-shadow:inset 0 0 0 1.5px var(--mute)}
+a.btn{text-decoration:none}
+.btn.th{background:#1b1b1b;border-color:#1b1b1b;color:#fff}
+.tag.due{background:var(--sage);color:#1f2b1b}
+.pend{border:2px solid var(--sage);background:var(--card);border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.pend .bgrid{margin-top:8px}
+.duebar{display:block;background:var(--sage);color:#1f2b1b;font-weight:700;border-radius:12px;padding:12px 14px;margin:0 0 12px;text-decoration:none}
+nav.tabs a{position:relative}
+.nb{position:absolute;top:4px;left:calc(50% + 8px);min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.total{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;border-top:1px dashed var(--line);padding-top:8px}
+.total b{font-size:22px;font-variant-numeric:tabular-nums}
+.cust .cs small{display:block;font-size:11px;color:var(--mute);font-weight:700;text-align:right}
+.mk.shp{width:auto;height:auto;border-radius:0}
+.shp{display:inline-block;vertical-align:-4px;flex:none}
+.legend .shp{width:16px;height:16px}
+.kd{display:inline-block;font-size:11.5px;font-weight:700;border-radius:20px;padding:1px 8px;white-space:nowrap;vertical-align:1px}
+.kd.new{background:var(--pink);color:#4a2f2a}
+.kd.rep{background:var(--sage);color:#1f2b1b}
+.kd.pre{background:var(--line);color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 6px}
+.kpis.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:2px}
+.kpi span{font-size:12px;color:var(--mute);font-weight:700}
+.kpi b{font-size:clamp(18px,5.5vw,24px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi small{font-size:13px;margin-left:2px}
+.search{width:100%;min-height:46px;border-radius:23px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-size:16px;margin:4px 0 10px}
+.clist{display:grid;gap:8px}
+.cust{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;min-height:64px}
+.cust .cn{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cust .cn b{font-size:16px}
+.cust .cm{grid-column:1;font-size:13px;color:var(--mute)}
+.cust .cs{grid-column:2;grid-row:1/3;align-self:center;font-weight:900;font-size:17px;font-variant-numeric:tabular-nums}
+.vrow{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.vrow>.btn{grid-column:2/-1;width:100%}
+.vamt{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mks{display:flex;gap:2px;justify-content:center;align-items:center;min-height:22px}
+.mk{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;flex:none;vertical-align:middle}
+.mk.open{border:2.5px solid var(--c);background:var(--card)}
+.mk.book{background:var(--band);color:#fff}
+.bt{font-size:10px;font-weight:700;color:var(--band);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pms{display:flex;gap:2px;justify-content:center}
+.pm{width:7px;height:7px;border-radius:2px;display:inline-block}
+.pm.past{opacity:.35}
+.dlm{display:inline-grid;place-items:center;width:18px;height:18px;font-size:11px;font-weight:900;font-style:normal;background:var(--rose);color:#3b2a27;border-radius:4px;line-height:1;flex:none}
+.legend .mk{width:18px;height:18px}
+.legend .mk.book svg{width:11px;height:11px}
+.legend{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;color:var(--ink);gap:6px 14px}
+.legend.sm{background:none;border:0;padding:0 2px;margin:8px 0 0;color:var(--mute);font-size:12px}
+.chipmk{display:inline-flex;align-items:center;gap:3px;background:var(--band);color:#fff;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700}
+.link{background:none;border:0;padding:4px 0;color:var(--band);font-size:13px;font-weight:700;text-decoration:underline}
+.fab{position:fixed;right:16px;bottom:calc(74px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:var(--band);color:#fff;font-size:30px;line-height:1;box-shadow:0 6px 18px rgba(60,50,45,.28);z-index:6;display:grid;place-items:center}
+.sheetbtn{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 16px;font-size:16px;font-weight:700;text-align:left}
+.sheetbtn small{display:block;font-size:12px;font-weight:500;color:var(--mute)}
+.sheetbtn .ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 2px}
+.sc{display:grid;gap:10px;margin-top:12px}
+.sg{display:grid;gap:4px}
+.sgl{font-size:13px;font-weight:700;color:var(--mute)}
+.sg .chips{margin:0}
+.chip.sw{width:40px;padding:0;background:var(--sw);border:3px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.chip.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.phs{flex:none;width:58px;height:58px;border-radius:10px;border:2px solid transparent;padding:0;overflow:hidden;background:var(--tint);display:grid;place-items:center;font-size:22px;color:var(--mute);position:relative;cursor:pointer}
+.phs img{width:100%;height:100%;object-fit:cover;display:block}
+.phs[aria-pressed=true]{border-color:var(--band);box-shadow:0 0 0 2px var(--band)}
+.phs.add{border:1.5px dashed var(--mute)}
+.phs input{position:absolute;opacity:0;width:1px;height:1px}
+.bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.bgrid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bgrid .btn{width:100%}
+.bgrid>.btn:last-child:nth-child(odd){grid-column:1/-1}
+.bgrid.c3>.btn:last-child:nth-child(odd){grid-column:auto}
+.sec{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:12px;background:var(--card)}
+.sec.opt{background:var(--tint);border-style:dashed}
+.sech{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.sech small{font-weight:500;color:var(--mute);font-size:13px}
+.req,.optl{font-size:12px;font-weight:700;border-radius:6px;padding:1px 8px}
+.req{background:var(--rose);color:#3b2a27}
+.optl{background:var(--line);color:var(--mute)}
+.tags{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--band);font-weight:700;margin-top:6px}
+.fee{display:grid;gap:8px}
+.yen{display:flex;align-items:center;gap:6px}
+.yen input{text-align:right}
+.yen span{white-space:nowrap;font-weight:700}
+.t .e{display:block;font-size:12px;font-weight:500;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:420px){.day{min-height:66px}.mk{width:20px;height:20px}.dl,.bk{font-size:10px;padding:0 2px}.row{grid-template-columns:54px minmax(0,1fr)}.row .t{font-size:16px}dl.cond{grid-template-columns:5.5em minmax(0,1fr)}.four{grid-template-columns:1fr 1fr}.tplgrid{gap:10px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script id="app">
+{
+const APP = document.getElementById('app').textContent;
+const CSS = document.getElementById('css').textContent;
+const SNS = {threads:{n:'Threads',s:'Th',c:'#555b66'},instagram:{n:'インスタストーリー',s:'ストーリー',c:'#d62976'},x:{n:'X',s:'X',c:'#111111'},facebook:{n:'Facebook',s:'f',c:'#1877f2'}};
+const TC = {'カットモデル':'#b06d66','カラーモデル':'#a9803e','パーマモデル':'#5f7f99','ヘアセット・メイク':'#8a72a3','和装ヘアセット':'#5f7356','練習':'#857a74','オーディション':'#a35a74'};
+const TYPES = Object.keys(TC);
+const LS = ['問い合わせ','日程調整中','確定','来店済み','キャンセル'];
+const TPL = [
+  {id:'snap',name:'写真＋カレンダー',desc:'写真の上にカレンダー、下に一言（6月の形）'},
+  {id:'wide',name:'写真＋大きいカレンダー',desc:'カレンダーを大きく（12月の形）'},
+  {id:'plain',name:'無地＋カレンダー',desc:'写真なし。やさしい色の背景'}];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today = () => ymd(new Date());
+const addDays = n => { const d = new Date(); d.setDate(d.getDate()+n); return ymd(d); };
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
+const left = s => Math.round((parse(s) - parse(today()))/864e5);
+const WD = ['日','月','火','水','木','金','土'];
+const md = s => { const d = parse(s); return (d.getMonth()+1)+'/'+d.getDate()+'('+WD[d.getDay()]+')'; };
+const uid = () => Math.random().toString(36).slice(2,9);
+const num = v => v == null || v === '' ? null : +v;
+const fmtN = v => v == null ? '' : Number(v).toLocaleString('ja-JP');
+const endOf = g => g.deadline || '9999-12-31';
+const HZ = [['2w','2週間先まで'],['1m','1ヶ月先まで'],['2m','2ヶ月先まで']];
+function hzEnd(){ const d = new Date(), h = S.profile.horizon || '1m'; if (h === '2w') d.setDate(d.getDate()+14); else d.setMonth(d.getMonth() + (h === '2m' ? 2 : 1)); return ymd(d); }
+const hzName = () => (HZ.find(x => x[0] === (S.profile.horizon || '1m')) || HZ[1])[1];
+const dl = g => g.deadline ? md(g.deadline) : '締切なし';
+const rng = (a, b) => a ? a + '〜' + (b || '') : '';
+const yen = n => '¥' + Number(n).toLocaleString('ja-JP');
+function feeText(g){
+  const f = g.fee || {}; let t = '';
+  if (f.mode === 'free') t = '無料';
+  else if (f.mode === 'flat' && f.flat != null) t = yen(f.flat) + (f.from ? '〜' : '');
+  else if (f.mode === 'length') t = [['ショート',f.s],['ミディアム',f.m],['ロング',f.l]].filter(x => x[1] != null).map(x => x[0] + ' ' + yen(x[1]) + (f.from ? '〜' : '')).join('／');
+  return [t, g.feeNote].filter(Boolean).join('（') + (t && g.feeNote ? '）' : '');
+}
+const TAGSETS = {'カットモデル':['カットモデル','カットモデル募集','名古屋カットモデル'],'カラーモデル':['カラーモデル','カラーモデル募集','名古屋カラーモデル'],'パーマモデル':['パーマモデル','パーマモデル募集'],'ヘアセット・メイク':['ヘアセットモデル','ヘアアレンジ','ヘアセット'],'和装ヘアセット':['和装ヘア','和装ヘアセット'],'練習':['練習モデル','サロンモデル'],'オーディション':['サロンモデル','モデル募集']};
+const tagStr = t => (t || []).map(x => '#' + x).join(' ');
+const parseTags = s => [...new Set(String(s || '').split(/[\s,、　]+/).map(x => x.replace(/^[#＃]+/, '').trim()).filter(Boolean))].slice(0, 30);
+const thLen = t => [...String(t || '')].reduce((a,ch) => a + (/\p{Extended_Pictographic}/u.test(ch) ? new TextEncoder().encode(ch).length : 1), 0);
+const thUrl = p => 'https://www.threads.com/intent/post?text=' + encodeURIComponent(withTags(p)) + (p.topic ? '&tag=' + encodeURIComponent(p.topic.replace(/[\n\t.&]/g, '').slice(0, 50)) : '');
+const nowKey = () => today() + ' ' + new Date().toTimeString().slice(0,5);
+const isDue = p => !p.done && p.status !== 'draft' && p.time && key(p) <= nowKey() && (!isAuto(p) || (!qOf(p) && overdue(p) && !p.forceAuto) || (qOf(p) && qOf(p).status === 'failed'));
+const withTags = p => p.text + (p.tags && p.tags.length ? '\n\n' + tagStr(p.tags) : '');
+const safeUrl = u => typeof u === 'string' && (u.startsWith('/_blob/') || u.startsWith('https://')) ? u : '';
+
+let S = null;
+
+const ui = {view:'calendar', month:null, sel:today(), filter:'all', gfilter:'募集中'};
+try { Object.assign(ui, JSON.parse(sessionStorage.getItem('salon-ui3')||'{}')); } catch(e) {}
+if (!ui.month) ui.month = today().slice(0,7);
+const keepUi = () => { try { const {view,month,sel,filter,gfilter,cf,cs} = ui; sessionStorage.setItem('salon-ui3', JSON.stringify({view,month,sel,filter,gfilter,cf,cs})); } catch(e) {} };
+
+let sampler = null, assets = null, downloads = null, timer = null, saveMsg = '';
+const chatLog = [];
+/* ---------- 本番版：ログイン・保存・SNS連携・AI ---------- */
+const CFG = window.MIAYU_CONFIG || {};
+const sb = (window.supabase && CFG.supabaseUrl && CFG.supabaseAnonKey) ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey) : (window.MIAYU_MOCK || null);
+let me = null, qmap = {}, saving = null;
+const th = {connected:false, username:'', expiresAt:''};
+const aiInfo = {hasKey:false, hint:'', model:''};
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function normalize(){
+  if (!S) S = {};
+  S.v = 4; S.goals = S.goals || []; S.posts = S.posts || []; S.bookings = S.bookings || []; S.profile = S.profile || {}; S.customers = S.customers || [];
+  S.profile.storyTpls = (Array.isArray(S.profile.storyTpls) ? S.profile.storyTpls : []).filter(id => TPL.some(t => t.id === id)); if (!S.profile.storyTpls.length) S.profile.storyTpls = ['snap','wide','plain'];
+  S.profile.bgPhotos = S.profile.bgPhotos || [];
+  if (!S.profile.perDay) S.profile.perDay = 1;
+  if (S.profile.autoThreads === undefined) S.profile.autoThreads = true;
+  S.goals.forEach(g => { g.leads = g.leads || []; g.weekly = g.weekly || []; g.dates = g.dates || []; g.status = g.status || '募集中'; if (!g.fee) { g.fee = {mode:''}; if (g.price && !g.feeNote) g.feeNote = g.price; } g.reward = g.reward || ''; g.dateEnd = g.dateEnd || ''; g.weekly.forEach(r => r.end = r.end || ''); });
+  S.posts.forEach(p => { p.images = p.images || []; p.tags = p.tags || []; });
+  S.bookings.forEach(b => { if (!b.cust && b.name) { let c = S.customers.find(x => x.name === b.name.trim()); if (!c) { c = {id:uid(), name:b.name.trim(), sns:b.sns || 'other', note:'', created:b.date}; S.customers.push(c); } b.cust = c.id; } });
+}
+
+/* 保存：0.8秒まとめてからSupabaseへ。保存後に自動投稿の予約も合わせる */
+function save(){
+  if (!sb || !me) { setSave(''); return; }
+  setSave('保存待ち…'); clearTimeout(timer);
+  timer = setTimeout(async () => {
+    setSave('保存中…');
+    try {
+      const {error} = await sb.from('app_state').upsert({user_id: me.id, data: S, updated_at: new Date().toISOString()});
+      if (error) throw error;
+      setSave('保存済み');
+      syncQueue();
+    } catch(e) { setSave('保存できませんでした'); toast('保存できませんでした。通信を確認してください'); }
+  }, 800);
+}
+
+/* AI（Muse）：Claude の sample と同じ形で呼べるようにする */
+async function fn(name, body){
+  const {data, error} = await sb.functions.invoke(name, {body});
+  if (error) { let msg = error.message; try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch(x) {} const er = new Error(msg); er.code = /429/.test(String(error.context && error.context.status)) ? 'rate_limited' : 'tool_error'; throw er; }
+  return data;
+}
+function makeSampler(){
+  const f = async (input, opts) => { const prompt = typeof input === 'string' ? input : input.map(m => (m.role === 'user' ? '' : 'アシスタント: ') + m.content).join('\n'); const r = await fn('ai', {action:'generate', prompt}); if (opts && opts.onText) opts.onText({text:r.text}); return {text:r.text, truncated:false}; };
+  f.json = async (input) => { const r = await fn('ai', {action:'generate', prompt:input, json:true}); const v = parseJSON(r.text); if (!v) throw new Error('AIの返事を読み取れませんでした'); return v; };
+  return f;
+}
+
+/* 写真：公開バケット media/<ユーザーID>/ に置く（Threads は公開URLの画像しか投稿できないため） */
+const cloudAssets = {
+  async upload(blob){
+    const ext = (blob.type && blob.type.split('/')[1] || 'jpg').replace('jpeg','jpg');
+    const path = me.id + '/' + Date.now().toString(36) + uid() + '.' + ext;
+    const {error} = await sb.storage.from('media').upload(path, blob, {contentType: blob.type || 'image/jpeg', upsert:false});
+    if (error) throw error;
+    const {data} = sb.storage.from('media').getPublicUrl(path);
+    return {id:path, url:data.publicUrl};
+  }
+};
+const cloudDownloads = {
+  async save({filename, data}){
+    const blob = data instanceof Blob ? data : new Blob([data]);
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    return {status:'saved'};
+  }
+};
+
+/* ---------- 自動投稿の予約（post_queue）との同期 ---------- */
+const autoOn = () => th.connected && S.profile.autoThreads !== false;
+const isAuto = p => autoOn() && p.sns === 'threads' && !p.autoOff && p.status !== 'draft' && !p.done;
+const qOf = p => qmap[p.id];
+const postTime = p => new Date(p.date + 'T' + (p.time || '20:00') + ':00').getTime();
+const overdue = p => postTime(p) < Date.now() - 15 * 60e3;
+function wantRow(p){
+  const urls = (p.images || []).map(im => im && im.url).filter(u => /^https:\/\//.test(u || ''));
+  return {id:p.id, user_id:me.id, provider:'threads', text:withTags(p), topic:p.topic || null, image_urls:urls, scheduled_at:new Date(p.forceAuto && postTime(p) < Date.now() ? Date.now() : postTime(p)).toISOString(), status:'scheduled'};
+}
+async function fetchQueue(){
+  if (!sb || !me) return;
+  const {data, error} = await sb.from('post_queue').select('*').order('scheduled_at');
+  if (error) return;
+  qmap = {}; (data || []).forEach(r => qmap[r.id] = r);
+  let changed = false;
+  S.posts.forEach(p => { const r = qmap[p.id]; if (r && r.status === 'published' && !p.done) { p.done = true; p.permalink = r.permalink || ''; changed = true; } });
+  if (changed) { save(); toast('Threadsへの自動投稿が完了しました'); }
+  render();
+}
+async function syncQueue(){
+  if (!sb || !me) return;
+  const want = {};
+  if (autoOn()) S.posts.filter(p => isAuto(p) && p.time && (!overdue(p) || p.forceAuto || (qmap[p.id] && qmap[p.id].status === 'scheduled'))).forEach(p => want[p.id] = wantRow(p));
+  const ops = [];
+  Object.values(want).forEach(w => {
+    const r = qmap[w.id];
+    if (!r) ops.push(sb.from('post_queue').insert(w));
+    else if (r.status === 'scheduled' && (r.text !== w.text || (r.topic || null) !== w.topic || new Date(r.scheduled_at).getTime() !== new Date(w.scheduled_at).getTime() || (r.image_urls || []).join() !== w.image_urls.join()))
+      ops.push(sb.from('post_queue').update({text:w.text, topic:w.topic, image_urls:w.image_urls, scheduled_at:w.scheduled_at, updated_at:new Date().toISOString()}).eq('id', w.id));
+    else if (r.status === 'canceled') ops.push(sb.from('post_queue').update({status:'scheduled', text:w.text, topic:w.topic, image_urls:w.image_urls, scheduled_at:w.scheduled_at, error:null, updated_at:new Date().toISOString()}).eq('id', w.id));
+  });
+  Object.values(qmap).forEach(r => { if (r.status === 'scheduled' && !want[r.id]) ops.push(sb.from('post_queue').update({status:'canceled', updated_at:new Date().toISOString()}).eq('id', r.id)); });
+  if (!ops.length) return;
+  await Promise.all(ops.map(o => o.then(x => x, () => null)));
+  await fetchQueue();
+}
+async function retryQueue(id){
+  const p = S.posts.find(x => x.id === id); if (!p) return;
+  const w = wantRow(p), now = new Date(Date.now() + 60e3).toISOString();
+  const {error} = await sb.from('post_queue').update({status:'scheduled', text:w.text, topic:w.topic, image_urls:w.image_urls, scheduled_at:now, error:null, updated_at:new Date().toISOString()}).eq('id', id);
+  if (error) return toast('再試行できませんでした');
+  toast('10分以内に自動で投稿し直します'); fetchQueue();
+}
+function autoBox(p){
+  if (p.sns !== 'threads' || p.status === 'draft') return '';
+  if (p.done) return p.permalink && /^https:\/\//.test(p.permalink) ? '<a class="link" href="' + esc(p.permalink) + '" target="_blank" rel="noopener">Threadsで見る ›</a>' : '';
+  if (!isAuto(p)) return '';
+  const r = qOf(p);
+  if (!r && overdue(p) && !p.forceAuto) return '<div class="warn" style="margin-top:8px">予約時刻を過ぎているため、自動投稿していません。<div class="bgrid"><button class="btn sm pri" data-force="' + p.id + '">今すぐ自動で投稿</button><a class="btn sm th" href="' + esc(thUrl(p)) + '" target="_blank" rel="noopener" data-th="' + p.id + '">手動で投稿</a></div></div>';
+  if (!r || r.status === 'canceled') return '<p class="autost">自動投稿の準備中…</p>';
+  if (r.status === 'scheduled') return '<p class="autost ok">自動投稿の予約済み・' + md(p.date) + ' ' + esc(p.time) + (key(p) <= nowKey() ? '（10分以内に投稿されます）' : '') + '</p>';
+  if (r.status === 'publishing') return '<p class="autost ok">Threadsに投稿しています…</p>';
+  if (r.status === 'failed') return '<div class="warn" style="margin-top:8px">自動投稿できませんでした：' + esc(r.error || '') + '<div class="bgrid"><button class="btn sm pri" data-retry="' + p.id + '">再試行</button><a class="btn sm th" href="' + esc(thUrl(p)) + '" target="_blank" rel="noopener" data-th="' + p.id + '">手動で投稿</a></div></div>';
+  return '';
+}
+
+/* ---------- ログイン画面 ---------- */
+function loginView(msg){
+  document.getElementById('root').innerHTML = '<header><h1>Miayu</h1><p>美容師のモデル集客アプリ</p></header><main><form class="f card" id="login" style="margin-top:12px"><h3>ログイン</h3>' +
+    (msg ? '<p class="warn" style="margin:0">' + esc(msg) + '</p>' : '') +
+    '<label>メールアドレス<input type="email" name="email" required autocomplete="email"></label><label>パスワード（8文字以上）<input type="password" name="pw" required minlength="8" autocomplete="current-password"></label>' +
+    '<button class="btn pri wide" name="go" value="in">ログイン</button><button class="btn wide" name="go" value="up">はじめて使う（新規登録）</button></form></main><div class="toast" id="toast" role="status"></div>';
+  const f = document.getElementById('login');
+  f.onsubmit = async e => { e.preventDefault(); const mode = e.submitter && e.submitter.value, em = f.elements.email.value.trim(), pw = f.elements.pw.value;
+    const btns = f.querySelectorAll('button'); btns.forEach(b => b.disabled = true);
+    const r = mode === 'up' ? await sb.auth.signUp({email:em, password:pw}) : await sb.auth.signInWithPassword({email:em, password:pw});
+    btns.forEach(b => b.disabled = false);
+    if (r.error) return loginView(/Invalid login/i.test(r.error.message) ? 'メールアドレスかパスワードが違います' : /registered/i.test(r.error.message) ? 'このメールアドレスは登録済みです。ログインしてください' : r.error.message);
+    if (!r.data.session) return loginView('確認メールを送りました。メールのリンクを開いてからログインしてください');
+    boot();
+  };
+}
+
+/* ---------- 設定画面 ---------- */
+function viewSettings(){
+  const exp = th.expiresAt ? md(th.expiresAt.slice(0,10)) : '';
+  return '<h2 style="margin-top:4px">設定</h2>' +
+    '<div class="card"><div class="top"><b>Threads</b>' + (th.connected ? '<span class="st">連携中</span>' : '<span class="st end">未連携</span>') + '</div>' +
+      (th.connected ? '<p class="meta" style="margin:6px 0">@' + esc(th.username) + ' と連携しています。' + (exp ? '連携の期限は ' + exp + ' ですが、自動で延長されます。' : '') + '</p>' +
+        '<label class="check"><input type="checkbox" id="autoth"' + (S.profile.autoThreads !== false ? ' checked' : '') + '>承認した投稿を、予約時刻に自動で投稿する</label>' +
+        '<p class="meta" style="margin:0">自動投稿は10分ごとに確認するため、予約時刻から最大10〜20分ほど遅れることがあります。</p>' +
+        '<div class="bgrid"><button class="btn sm" data-a="th-connect">連携し直す</button><button class="btn sm ghost" data-a="th-disconnect" style="color:var(--acc)">連携を解除</button></div>'
+      : '<p class="meta" style="margin:6px 0">連携すると、承認した投稿が予約時刻に自動でThreadsに投稿されます。写真付きの投稿もできます。</p><button class="btn pri wide" data-a="th-connect">' + TH_ICON + 'Threadsと連携する</button>') + '</div>' +
+    '<div class="card" style="margin-top:12px"><div class="top"><b>インスタストーリー・X・Facebook</b><span class="st end">準備中</span></div><p class="meta" style="margin:6px 0 0">今は画像の保存とワンタップ投稿で使えます。自動投稿は順番に追加します。</p></div>' +
+    '<div class="card" style="margin-top:12px"><div class="top"><b>AI（Muse）</b>' + (aiInfo.hasKey ? '<span class="st">登録済み ' + esc(aiInfo.hint) + '</span>' : '<span class="st end">未登録</span>') + '</div>' +
+      '<p class="meta" style="margin:6px 0">AIの下書き・作り直し・AI相談は、あなたのMuseのAPIキーで動きます。利用料はMuseのアカウントにかかります。キーはサーバーに保存され、画面には表示されません。</p>' +
+      '<form class="f" id="aiform" style="padding:0"><label>APIキー<input type="password" name="key" autocomplete="off" placeholder="' + (aiInfo.hasKey ? '変更するときだけ入力' : 'Meta Model APIのキー') + '"></label><label>モデル<input name="model" value="' + esc(aiInfo.model || 'muse-spark-1.2') + '"></label><button class="btn pri wide">保存して接続を確認</button></form></div>' +
+    '<div class="card" style="margin-top:12px"><b>データ</b><p class="meta" style="margin:6px 0">以前のMiayuから書き出したファイルを取り込めます。今のデータは置き換わります。</p><div class="bgrid"><button class="btn sm" data-a="export">書き出す</button><label class="btn sm">取り込む<input type="file" accept="application/json,.json" id="importf" hidden></label></div></div>' +
+    '<div class="card" style="margin-top:12px"><b>アカウント</b><p class="meta" style="margin:6px 0">' + esc(me ? me.email : '') + '</p><button class="btn sm wide" data-a="logout">ログアウト</button></div>';
+}
+async function loadStatus(){
+  try { const r = await fn('threads-auth', {action:'status'}); Object.assign(th, {connected:false, username:'', expiresAt:''}, r.threads || {}); } catch(e) {}
+  try { const r = await fn('ai', {action:'status'}); Object.assign(aiInfo, r); sampler = r.hasKey ? makeSampler() : null; } catch(e) { sampler = null; }
+}
+async function settingsAction(a){
+  if (a === 'th-connect') { toast('Threadsの画面を開きます…'); try { const r = await fn('threads-auth', {action:'start'}); location.href = r.url; } catch(e) { toast('連携を始められませんでした：' + e.message); } return; }
+  if (a === 'th-disconnect') { if (!confirmTap('th-disconnect')) return; await fn('threads-auth', {action:'disconnect'}); await loadStatus(); await fetchQueue(); toast('連携を解除しました'); return; }
+  if (a === 'logout') { await sb.auth.signOut(); location.hash = ''; location.reload(); return; }
+  if (a === 'export') { const blob = new Blob([JSON.stringify(S, null, 2)], {type:'application/json'}); return cloudDownloads.save({filename:'miayu-' + today() + '.json', data:blob}); }
+}
+const _sure = {};
+function confirmTap(k){ if (_sure[k] && Date.now() - _sure[k] < 4000) { delete _sure[k]; return true; } _sure[k] = Date.now(); toast('もう一度押すと実行します'); return false; }
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'aiform') return; e.preventDefault(); const f = e.target, b = f.querySelector('button');
+  b.disabled = true; b.textContent = '確認しています…';
+  try { await fn('ai', {action:'setKey', key:f.elements.key.value || undefined, model:f.elements.model.value}); await loadStatus(); render(); toast('Museとつながりました'); }
+  catch(err) { b.disabled = false; b.textContent = '保存して接続を確認'; toast(err.message); }
+});
+document.addEventListener('change', async e => {
+  if (e.target.id === 'autoth') { S.profile.autoThreads = e.target.checked; save(); render(); toast(e.target.checked ? '自動投稿をオンにしました' : '自動投稿をオフにしました'); }
+  if (e.target.id === 'importf') { const file = e.target.files[0]; if (!file) return; try { const d = JSON.parse(await file.text()); if (!d || !Array.isArray(d.posts) || !Array.isArray(d.goals)) throw new Error(); S = d; normalize(); save(); render(); toast('取り込みました'); } catch(err) { toast('Miayuのデータとして読み取れませんでした'); } }
+});
+
+/* ---------- 起動 ---------- */
+async function boot(){
+  if (!sb) { document.getElementById('root').innerHTML = '<main><p class="warn">config.js に Supabase の設定がありません。README の手順を確認してください。</p></main>'; return; }
+  const {data:{session}} = await sb.auth.getSession();
+  if (!session) return loginView();
+  me = session.user;
+  const {data, error} = await sb.from('app_state').select('data').eq('user_id', me.id).maybeSingle();
+  if (error) return loginView('データを読み込めませんでした：' + error.message);
+  S = data && data.data && Object.keys(data.data).length ? data.data : {profile:{account:'', area:''}};
+  normalize();
+  assets = cloudAssets; downloads = cloudDownloads;
+  shell(); route();
+  await loadStatus(); await fetchQueue();
+  const q = new URLSearchParams((location.hash.split('?')[1]) || '');
+  if (q.get('threads') === 'ok') { toast('Threadsと連携しました' + (q.get('username') ? '（@' + q.get('username') + '）' : '')); history.replaceState(null, '', '#settings'); await syncQueue(); }
+  if (q.get('threads') === 'error') { toast('Threadsと連携できませんでした：' + (q.get('message') || '')); history.replaceState(null, '', '#settings'); }
+  render();
+  setInterval(() => { if (document.visibilityState === 'visible') fetchQueue(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') fetchQueue(); });
+}
+
+
+function setSave(t){ saveMsg = t; const el = document.getElementById('save'); if (el) el.textContent = t; }
+function toast(t){ const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2200); }
+
+const badge = k => SNS[k] ? '<span class="badge" style="background:' + SNS[k].c + '">' + SNS[k].s + '</span>' : '<span class="badge" style="background:#9b8f86">他</span>';
+const tyTag = t => '<span class="ty" style="color:' + (TC[t]||'#5f6877') + '">' + esc(t) + '</span>';
+const goalOf = id => S.goals.find(g => g.id === id);
+const key = p => p.date + ' ' + (p.time || '00:00');
+const asc = a => a.slice().sort((p,q) => key(p).localeCompare(key(q)));
+
+/* ---------- 予約と受付日 ---------- */
+const booksOn = s => S.bookings.filter(b => b.date === s).sort((a,b) => (a.time||'').localeCompare(b.time||''));
+const isFull = s => booksOn(s).length >= (S.profile.perDay || 1);
+const fixed = g => g.leads.filter(l => l.status === '確定' || l.status === '来店済み').length;
+const gotOf = g => Math.max(g.got || 0, fixed(g), S.bookings.filter(b => b.goal === g.id).length);
+function slotFor(g, s){
+  if (g.dates.includes(s)) return {time:g.dateTime || '', end:g.dateEnd || ''};
+  if (g.weekly.length && s >= g.start && s <= endOf(g)) { const dow = parse(s).getDay(); const r = g.weekly.find(r => r.dow.includes(dow)); if (r) return {time:r.time || '', end:r.end || ''}; }
+  return null;
+}
+function slotsOn(s){ const out = []; S.goals.forEach(g => { const x = slotFor(g, s); if (x) out.push({g, time:x.time, end:x.end}); }); return out; }
+function upcoming(g, limit){
+  const out = []; let d = parse(g.start > today() ? g.start : today()); const lim = hzEnd(), end = parse(endOf(g) < lim ? endOf(g) : lim);
+  const extra = g.dates.filter(s => s >= today() && s <= lim).sort();
+  while (d <= end && out.length < (limit || 60)) { const s = ymd(d), x = slotFor(g, s); if (x) out.push({date:s, time:x.time, end:x.end, full:isFull(s)}); d.setDate(d.getDate()+1); }
+  extra.forEach(s => { if (!out.some(o => o.date === s)) out.push({date:s, time:g.dateTime, end:g.dateEnd, full:isFull(s)}); });
+  return out.sort((a,b) => a.date.localeCompare(b.date)).slice(0, limit || 60);
+}
+function slotText(g, skipFull){
+  const w = g.weekly.filter(r => r.dow.length).map(r => r.dow.map(d => WD[d]).join('・') + (r.time ? ' ' + rng(r.time, r.end) : '')).join('／');
+  const ds = g.dates.filter(s => !(skipFull && isFull(s)));
+  const d = ds.length ? ds.map(s => { const x = parse(s); return (x.getMonth()+1) + '/' + x.getDate(); }).join('・') + (g.dateTime ? ' ' + rng(g.dateTime, g.dateEnd) : '') : '';
+  return [w,d].filter(Boolean).join('／');
+}
+
+const ICON = {
+  customers:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2.5"/><circle cx="12" cy="10" r="3"/><path d="M7.5 17.5c.8-2.2 2.4-3.3 4.5-3.3s3.7 1.1 4.5 3.3"/></svg>',
+  calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  goals:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.8-3.5 3.2-5 6-5s5.2 1.5 6 5M16 5.5a3 3 0 010 5.5M18 14.5c1.6.7 2.6 2.4 3 5"/></svg>',
+  posts:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 6h14M5 12h14M5 18h9"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
+const TH_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M16.6 11.2c-.4-2.6-2.1-3.9-4.5-3.9-2.6 0-4.3 1.8-4.3 4.7s1.7 4.8 4.3 4.8c2 0 3.3-1 3.6-2.6.3-1.7-.8-2.9-3-2.9-1.8 0-2.8.8-2.8 1.9 0 1 .8 1.6 1.9 1.6"/><path d="M19.5 8.5C18.4 4.9 15.6 3 12 3 6.9 3 4 6.5 4 12s2.9 9 8 9c3.6 0 6.3-1.8 7.4-5"/></svg>';
+const VIEWS = [['calendar','カレンダー'],['goals','募集'],['customers','お客さん'],['posts','投稿'],['chat','AI相談']];
+
+function shell(){
+  const p = S.profile;
+  document.getElementById('root').innerHTML =
+    '<header><a class="gear" href="#settings" aria-label="設定"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a><span class="save" id="save"></span><h1>Miayu</h1><p>' + esc([p.account, p.area].filter(Boolean).join('・') || '募集の条件と投稿をひとまとめに') + '</p></header>' +
+    '<main id="main"></main><nav class="tabs">' + VIEWS.map(([k,n]) => '<a href="#' + k + '" data-v="' + k + '">' + ICON[k] + n + '</a>').join('') + '</nav>' +
+    '<button class="fab" data-a="fab" aria-label="追加する">＋</button><dialog id="dlg"></dialog><div class="toast" id="toast" role="status"></div>';
+  setSave(saveMsg);
+}
+function render(){
+  document.querySelectorAll('nav.tabs a').forEach(a => a.dataset.v === ui.view ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
+  const m = document.getElementById('main');
+  m.innerHTML = ui.view === 'settings' ? viewSettings() : ui.view === 'goals' ? viewGoals() : ui.view === 'customers' ? viewCustomers() : ui.view === 'posts' ? viewPosts() : ui.view === 'chat' ? viewChat() : viewCal();
+  const pend = ui.pending && S.posts.find(p => p.id === ui.pending && !p.done);
+  const due = S.posts.filter(isDue), drf = S.posts.filter(p => p.status === 'draft');
+  m.insertAdjacentHTML('afterbegin', (pend ? '<div class="pend"><b>Threadsで投稿できましたか？</b><div class="meta">' + md(pend.date) + ' ' + esc(pend.time) + ' の投稿</div><div class="bgrid"><button class="btn sm pri" data-done="' + pend.id + '">投稿済みにする</button><button class="btn sm" data-a="pend-clear">まだ</button></div></div>' :
+    ui.view !== 'posts' && (due.length || drf.length) ? '<a class="duebar" href="#posts">' + [due.length ? '投稿の時間になった予約が' + due.length + '件' : '', drf.length ? '承認待ちの下書きが' + drf.length + '件' : ''].filter(Boolean).join('、') + 'あります ›</a>' : ''));
+  document.querySelectorAll('nav.tabs a[data-v="posts"]').forEach(a => { const old = a.querySelector('.nb'); if (old) old.remove(); if (due.length + drf.length) a.insertAdjacentHTML('beforeend', '<span class="nb">' + (due.length + drf.length) + '</span>'); });
+  if (ui.view === 'chat') drawChat();
+  const fab = document.querySelector('.fab'); if (fab) fab.hidden = ui.view === 'chat' || ui.view === 'settings';
+  keepUi();
+}
+
+/* ---------- カレンダー ---------- */
+/* ---------- 案件ごとの形 ---------- */
+const SHAPE = {'カットモデル':'circle','カラーモデル':'tri','パーマモデル':'square','ヘアセット・メイク':'star','和装ヘアセット':'diamond','練習':'hex','オーディション':'heart'};
+const GLYPH = {circle:'○',tri:'△',square:'□',star:'☆',diamond:'◇',hex:'⬡',heart:'♡'};
+const SPATH = {circle:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z',tri:'M12 3.2 21.2 19.6H2.8z',square:'M4.2 4.2h15.6v15.6H4.2z',star:'M12 2.6l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z',diamond:'M12 2.4 21.6 12 12 21.6 2.4 12z',hex:'M7.2 3.6h9.6l4.8 8.4-4.8 8.4H7.2L2.4 12z',heart:'M12 20.5s-8-4.8-8-10.4A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 8 2.8c0 5.6-8 10.4-8 10.4z'};
+const shapeOf = t => SHAPE[t] || 'circle';
+const shapeSvg = (t, size) => '<svg class="shp" viewBox="0 0 24 24" width="' + (size||20) + '" height="' + (size||20) + '" aria-hidden="true"><path d="' + SPATH[shapeOf(t)] + '" fill="var(--card)" stroke="' + (TC[t] || '#857a74') + '" stroke-width="2.6" stroke-linejoin="round"/></svg>';
+
+/* ---------- お客さん ---------- */
+const custOf = id => S.customers.find(c => c.id === id);
+const visitsOf = c => S.bookings.filter(b => b.cust === c.id && b.done).sort((a,b) => (b.date+b.time).localeCompare(a.date+a.time));
+const nextOf = c => S.bookings.filter(b => b.cust === c.id && !b.done && b.date >= today()).sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time))[0];
+const salesOf = c => visitsOf(c).reduce((a,b) => a + (b.amount || 0), 0);
+function kindOf(c){ const n = visitsOf(c).length; return n >= 2 ? 'リピーター' : n === 1 ? '初回来店済み' : '来店前'; }
+const kindTag = c => { const k = kindOf(c); return '<span class="kd ' + (k === 'リピーター' ? 'rep' : k === '来店前' ? 'pre' : 'new') + '">' + k + '</span>'; };
+function bookKind(b){ const c = custOf(b.cust); if (!c) return ''; const prev = S.bookings.filter(x => x.cust === c.id && x.done && x.id !== b.id && (x.date + x.time) < (b.date + b.time)).length; return prev ? 'リピーター（' + (prev+1) + '回目）' : '初回'; }
+const bookKindTag = b => { const k = bookKind(b); return k ? '<span class="kd ' + (k === '初回' ? 'new' : 'rep') + '">' + esc(k) + '</span>' : ''; };
+function findOrMakeCust(name, sns){
+  const nm = name.trim(); let c = S.customers.find(x => x.name === nm);
+  if (!c) { c = {id:uid(), name:nm, sns:sns || 'other', note:'', created:today()}; S.customers.push(c); }
+  return c;
+}
+function feeFor(g, len){ const f = (g && g.fee) || {}; if (f.mode === 'free') return 0; if (f.mode === 'flat') return f.flat ?? null; if (f.mode === 'length') return len ? f[len] ?? null : f.m ?? f.s ?? null; return null; }
+const menuFor = g => g ? ({'カットモデル':'カット','カラーモデル':'カラー','パーマモデル':'パーマ','ヘアセット・メイク':'ヘアセット・メイク','和装ヘアセット':'和装ヘアセット'}[g.type] || g.type) : '';
+const ym = s => s.slice(0,7);
+
+const AGES = ['10代','20代前半','20代後半','30代','40代','50代〜'];
+const LENS = [['s','ショート'],['m','ミディアム'],['l','ロング']];
+const lenName = k => (LENS.find(x => x[0] === k) || [,''])[1];
+const BRK = [['fee','施術料金'],['option','追加メニュー'],['retail','店販（商品）'],['other','その他']];
+const brkOf = b => b.sales || {fee: b.amount || 0};
+const srcName = k => k === 'other' ? 'その他' : (SNS[k]||{}).n || '—';
+function referredOf(c){ return S.customers.filter(x => x.referrer === c.id); }
+function originSales(c, seen){ seen = seen || new Set(); if (seen.has(c.id)) return 0; seen.add(c.id); return salesOf(c) + referredOf(c).reduce((a,r) => a + originSales(r, seen), 0); }
+function brkSum(list){ const t = {fee:0, option:0, retail:0, other:0}; list.forEach(b => { const s = brkOf(b); BRK.forEach(([k]) => t[k] += s[k] || 0); }); return t; }
+const brkLine = t => BRK.filter(([k]) => t[k]).map(([k,n]) => n.replace('（商品）','') + ' ' + yen(t[k])).join('　');
+const custSel = (name, val, exclude) => '<select name="' + name + '"><option value="">なし</option>' + S.customers.filter(c => c.id !== exclude).map(c => '<option value="' + c.id + '"' + (c.id === val ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select>';
+const srcSel = (name, val) => '<select name="' + name + '">' + Object.keys(SNS).map(k => '<option value="' + k + '"' + (k === val ? ' selected' : '') + '>' + SNS[k].n + '</option>').join('') + '<option value="other"' + (val === 'other' ? ' selected' : '') + '>その他・紹介</option></select>';
+const infoFields = c => '<div class="two"><label>髪の長さ<select name="len"><option value="">未入力</option>' + LENS.map(([k,n]) => '<option value="' + k + '"' + (c.len === k ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label><label>年代<select name="age"><option value="">未入力</option>' + AGES.map(a => '<option' + (c.age === a ? ' selected' : '') + '>' + a + '</option>').join('') + '</select></label></div>' +
+  '<div class="two"><label>来たきっかけ' + srcSel('sns', c.sns) + '</label><label>紹介してくれた人' + custSel('referrer', c.referrer, c.id) + '</label></div>' +
+  '<label>連絡先<input name="contact" maxlength="80" value="' + esc(c.contact || '') + '" placeholder="例：InstagramのDM／電話番号"></label>' +
+  '<label>カルテのメモ<textarea class="s" name="cnote" maxlength="300" placeholder="例：髪質・好み・次回の希望など">' + esc(c.note || '') + '</textarea></label>';
+const readInfo = f => ({len:f.get('len') || '', age:f.get('age') || '', sns:f.get('sns'), referrer:f.get('referrer') || '', contact:f.get('contact').trim(), note:f.get('cnote').trim()});
+
+function viewCustomers(){
+  const all = S.customers.slice(), q = (ui.cq || '').trim();
+  const done = S.bookings.filter(b => b.done), total = done.reduce((a,b) => a + (b.amount||0), 0), month = done.filter(b => ym(b.date) === today().slice(0,7)).reduce((a,b) => a + (b.amount||0), 0);
+  const visited = all.filter(c => visitsOf(c).length), rep = visited.filter(c => visitsOf(c).length >= 2);
+  const refSales = all.filter(c => c.referrer && custOf(c.referrer)).reduce((a,c) => a + salesOf(c), 0);
+  const bySrc = {}; all.forEach(c => { const v = salesOf(c); if (v) { const k = c.sns || 'other'; bySrc[k] = (bySrc[k]||0) + v; } });
+  let list = all.filter(c => ui.cf === '初回' ? kindOf(c) === '初回来店済み' : ui.cf === 'リピーター' ? kindOf(c) === 'リピーター' : ui.cf === '来店前' ? kindOf(c) === '来店前' : true)
+    .filter(c => !q || (c.name + ' ' + (c.note||'') + ' ' + (c.contact||'')).toLowerCase().includes(q.toLowerCase()));
+  list.sort((a,b) => ui.cs === 'sales' ? originSales(b) - originSales(a) : ((visitsOf(b)[0]||nextOf(b)||{date:b.created||''}).date || '').localeCompare((visitsOf(a)[0]||nextOf(a)||{date:a.created||''}).date || ''));
+  const bt = brkSum(done);
+  return '<h2 style="margin-top:4px">お客さん</h2>' +
+    '<div class="kpis"><div class="kpi"><span>総売上</span><b>' + yen(total) + '</b></div><div class="kpi"><span>今月の売上</span><b>' + yen(month) + '</b></div><div class="kpi"><span>お客さん</span><b>' + all.length + '<small>人</small></b></div><div class="kpi"><span>リピート率</span><b>' + (visited.length ? Math.round(rep.length / visited.length * 100) : 0) + '<small>%</small></b></div></div>' +
+    (total ? '<p class="meta" style="margin:4px 2px 2px">内訳：' + brkLine(bt) + '</p>' : '') +
+    (refSales ? '<p class="meta" style="margin:2px 2px">紹介から生まれた売上：' + yen(refSales) + '</p>' : '') +
+    (Object.keys(bySrc).length ? '<p class="meta" style="margin:2px 2px 10px">きっかけ別：' + Object.keys(bySrc).sort((a,b) => bySrc[b]-bySrc[a]).map(k => esc(srcName(k)) + ' ' + yen(bySrc[k])).join('　') + '</p>' : '') +
+    '<input class="search" id="cq" type="search" placeholder="名前・メモ・連絡先で探す" value="' + esc(q) + '" aria-label="お客さんを探す">' +
+    '<div class="chips">' + ['すべて','初回','リピーター','来店前'].map(k => '<button class="chip" data-cf="' + k + '" aria-pressed="' + ((ui.cf||'すべて') === k) + '">' + k + '</button>').join('') + '<button class="chip" data-cs="' + (ui.cs === 'sales' ? 'recent' : 'sales') + '">' + (ui.cs === 'sales' ? '売上順' : '最近順') + ' ⇅</button></div>' +
+    '<button class="btn pri wide" data-a="new-cust" style="margin-bottom:10px">＋ お客さんを追加</button>' +
+    (list.length ? '<div class="clist">' + list.map(c => { const v = visitsOf(c), nx = nextOf(c), last = v[0], os = originSales(c), own = salesOf(c);
+      return '<button class="cust" data-cust="' + c.id + '"><span class="cn"><b>' + esc(c.name) + '</b>' + kindTag(c) + '</span>' +
+        '<span class="cm">来店 ' + v.length + '回' + (last ? '・最終 ' + md(last.date) + ' ' + esc(last.menu || '') : '') + (nx ? '<br>次回 ' + md(nx.date) + ' ' + esc(nx.time || '') : '') + (referredOf(c).length ? '<br>紹介 ' + referredOf(c).length + '人' : '') + '</span>' +
+        '<span class="cs">' + yen(os) + (os !== own ? '<small>紹介含む</small>' : '') + '</span></button>'; }).join('') + '</div>' : '<p class="empty">' + (all.length ? '該当するお客さんはいません。' : 'まだいません。予約を入れると自動でここに追加されます。') + '</p>');
+}
+function custSheet(c){
+  const v = visitsOf(c), nx = S.bookings.filter(b => b.cust === c.id && !b.done).sort((a,b) => a.date.localeCompare(b.date)), refs = referredOf(c), rc = custOf(c.referrer);
+  const row = b => { const g = goalOf(b.goal), br = b.done ? brkLine(brkSum([b])) : ''; return '<div class="vrow">' + (g ? shapeSvg(g.type, 18) : '<span></span>') + '<div><b>' + md(b.date) + '</b> ' + esc(b.time || '') + '<div class="meta">' + esc(b.menu || menuFor(g)) + (g ? '・' + esc(g.title) : '') + (br && br.includes('　') ? '<br>' + esc(br) : '') + '</div></div><div class="vamt">' + (b.done ? yen(b.amount || 0) : '<span class="meta">予約</span>') + '</div><button class="btn sm ghost" data-visit="' + b.id + '">' + (b.done ? '直す' : '施術後の記録') + '</button></div>'; };
+  const info = [['髪の長さ', lenName(c.len)],['年代', c.age],['連絡先', c.contact],['きっかけ', srcName(c.sns)]].filter(x => x[1] && x[1] !== '—');
+  dlg().innerHTML = '<div class="f"><div class="grab"></div><div class="top"><h3>' + esc(c.name) + '</h3>' + kindTag(c) + '</div>' +
+    '<div class="kpis three"><div class="kpi"><span>来店</span><b>' + v.length + '<small>回</small></b></div><div class="kpi"><span>本人の売上</span><b>' + yen(salesOf(c)) + '</b></div><div class="kpi"><span>起点の売上</span><b>' + yen(originSales(c)) + '</b></div></div>' +
+    '<p class="meta" style="margin:-4px 2px 0">起点の売上＝本人の売上＋このお客さんの紹介で来た人の売上</p>' +
+    (v.length ? '<p class="meta" style="margin:0 2px">内訳：' + esc(brkLine(brkSum(v))) + '</p>' : '') +
+    (info.length || rc ? '<dl class="cond">' + info.map(([k,x]) => '<dt>' + k + '</dt><dd>' + esc(x) + '</dd>').join('') + (rc ? '<dt>紹介元</dt><dd><button class="link" data-cust="' + rc.id + '">' + esc(rc.name) + 'さん</button></dd>' : '') + '</dl>' : '') +
+    (c.note ? '<p class="note" style="margin:0;white-space:pre-wrap">' + esc(c.note) + '</p>' : '') +
+    (refs.length ? '<div><b style="font-size:14px">紹介してくれたお客さん（' + refs.length + '人）</b>' + refs.map(r => '<div class="vrow"><span></span><div><button class="link" data-cust="' + r.id + '">' + esc(r.name) + 'さん</button><div class="meta">来店' + visitsOf(r).length + '回</div></div><div class="vamt">' + yen(originSales(r)) + '</div><span></span></div>').join('') + '</div>' : '') +
+    (nx.length ? '<div><b style="font-size:14px">これからの予約</b>' + nx.map(row).join('') + '</div>' : '') +
+    '<div><b style="font-size:14px">施術の履歴</b>' + (v.length ? v.map(row).join('') : '<p class="empty">まだ来店の記録がありません。施術が終わったら「施術後の記録」から、お客さんの情報と売上を入れてください。</p>') + '</div>' +
+    '<div class="acts"><button class="btn" data-edit-cust="' + c.id + '">編集</button><button class="btn dark" data-book-cust="' + c.id + '">予約を入れる</button></div></div>';
+  openDlg();
+}
+function custForm(c){
+  const n = !c; c = c || {name:'', sns:'threads', note:''};
+  dlg().innerHTML = '<form class="f" id="cf"><div class="grab"></div><h3>' + (n ? 'お客さんを追加' : 'お客さんを編集') + '</h3>' +
+    '<section class="sec"><div class="sech"><span class="req">必須</span></div><label>お名前・アカウント<input name="name" required maxlength="40" value="' + esc(c.name) + '"></label></section>' +
+    '<section class="sec opt"><div class="sech"><span class="optl">任意</span>お客さんの情報</div>' + infoFields(c) + '</section>' +
+    '<div class="acts">' + (n ? '' : '<button type="button" class="btn ghost del" data-del-cust="' + c.id + '">削除</button>') + '<button type="button" class="btn" data-a="close">やめる</button><button class="btn pri">保存</button></div></form>';
+  openDlg();
+  document.getElementById('cf').onsubmit = e => { e.preventDefault(); const f = new FormData(e.target), nm = f.get('name').trim();
+    if (S.customers.some(x => x.name === nm && x.id !== c.id)) return toast('同じ名前のお客さんがいます');
+    const v = Object.assign({name:nm}, readInfo(f));
+    if (n) { c = Object.assign({id:uid(), created:today()}, v); S.customers.push(c); } else { Object.assign(c, v); S.bookings.forEach(b => { if (b.cust === c.id) b.name = nm; }); }
+    save(); render(); custSheet(c); toast('保存しました'); };
+}
+function visitForm(b){
+  const g = goalOf(b.goal), f0 = (g && g.fee) || {}; let c = custOf(b.cust);
+  if (!c) { c = findOrMakeCust(b.name || 'お名前未入力', b.sns); b.cust = c.id; }
+  const s0 = brkOf(b), fee0 = b.done ? s0.fee : (s0.fee ?? feeFor(g, c.len));
+  dlg().innerHTML = '<form class="f" id="vf"><div class="grab"></div><h3>施術後の記録</h3><p class="meta" style="margin:0">' + md(b.date) + ' ' + esc(b.time || '') + '・' + esc(g ? g.title : '') + ' ' + bookKindTag(b) + '</p>' +
+    '<section class="sec"><div class="sech"><span class="req">必須</span>施術</div>' +
+    '<label>お名前・アカウント<input name="name" required maxlength="40" value="' + esc(c.name) + '"></label>' +
+    '<label>施術内容<input name="menu" required maxlength="60" value="' + esc(b.menu || menuFor(g)) + '" placeholder="例：カット・レイヤー"></label>' +
+    '<label>施術料金（いただいた金額）<span class="yen"><input type="number" inputmode="numeric" min="0" step="10" name="fee" required value="' + esc(fee0 ?? '') + '"><span>円</span></span></label>' +
+    (f0.mode === 'length' ? '<div class="chips wrap">' + LENS.filter(([k]) => f0[k] != null).map(([k,nm]) => '<button type="button" class="chip" data-amt="' + f0[k] + '" data-len="' + k + '">' + nm + ' ' + yen(f0[k]) + '</button>').join('') + '</div>' : '') +
+    '</section>' +
+    '<section class="sec opt"><div class="sech"><span class="optl">任意</span>このお客さんから生まれた売上</div>' +
+    '<div class="two">' + BRK.slice(1).map(([k,nm]) => '<label>' + nm + '<span class="yen"><input type="number" inputmode="numeric" min="0" step="10" name="' + k + '" value="' + esc(s0[k] || '') + '" placeholder="0"><span>円</span></span></label>').join('') + '</div>' +
+    '<div class="total">この日の売上合計 <b id="vtotal"></b></div></section>' +
+    '<section class="sec opt"><div class="sech"><span class="optl">任意</span>お客さんの情報（カルテ）</div>' + infoFields(c) + '</section>' +
+    '<div class="acts">' + (b.done ? '<button type="button" class="btn ghost del" data-undo-visit="' + b.id + '">記録を消す</button>' : '') + '<button type="button" class="btn" data-a="close">やめる</button><button class="btn pri">記録する</button></div></form>';
+  openDlg();
+  const form = document.getElementById('vf'), E = form.elements;
+  const tot = () => { document.getElementById('vtotal').textContent = yen(BRK.reduce((a,[k]) => a + (+E[k].value || 0), 0)); };
+  form.addEventListener('input', tot); tot();
+  form.addEventListener('click', e => { const ch = e.target.closest('[data-amt]'); if (!ch) return; e.stopPropagation(); E.fee.value = ch.dataset.amt; if (ch.dataset.len) E.len.value = ch.dataset.len; tot(); });
+  form.onsubmit = e => { e.preventDefault(); const f = new FormData(form), nm = f.get('name').trim();
+    const other = S.customers.find(x => x.name === nm && x.id !== c.id); if (other) return toast('同じ名前のお客さんがいます。カルテ側で名前を確認してください');
+    const sales = {}; BRK.forEach(([k]) => sales[k] = num(f.get(k)) || 0);
+    Object.assign(c, {name:nm}, readInfo(f)); S.bookings.forEach(x => { if (x.cust === c.id) x.name = nm; });
+    Object.assign(b, {done:true, menu:f.get('menu').trim(), sales, amount:BRK.reduce((a,[k]) => a + sales[k], 0)});
+    if (b.leadId) S.goals.forEach(gg => gg.leads.forEach(l => { if (l.id === b.leadId) l.status = '来店済み'; }));
+    save(); render(); custSheet(c); toast('記録しました'); };
+}
+
+const PERSON = '<svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true"><circle cx="8" cy="4.8" r="3"/><path d="M2.2 15c.5-3.2 2.9-5 5.8-5s5.3 1.8 5.8 5z"/></svg>';
+function viewCal(){
+  const [y,mo] = ui.month.split('-').map(Number);
+  const first = new Date(y,mo-1,1), start = new Date(first); start.setDate(1 - first.getDay());
+  let cells = WD.map(w => '<div class="wd">' + w + '</div>').join('');
+  for (let i = 0; i < 42; i++){
+    const d = new Date(start); d.setDate(start.getDate()+i);
+    if (i >= 35 && d.getMonth() !== mo-1) break;
+    const s = ymd(d), gs = S.goals.filter(g => g.deadline === s && g.status === '募集中'), ps = asc(S.posts.filter(p => p.date === s)), sl = s >= today() ? slotsOn(s) : [], bs = booksOn(s), full = isFull(s);
+    const rings = full ? [] : [...new Set(sl.map(x => x.g.type))].slice(0, Math.max(1, 2 - (bs.length ? 1 : 0) - (gs.length ? 1 : 0)));
+    const lab = md(s) + (bs.length ? '、予約済み ' + bs.map(b => b.name + 'さん').join('、') : '') + (rings.length ? '、空きあり（' + rings.join('・') + '）' : '') + (gs.length ? '、締切' : '') + (ps.length ? '、投稿' + ps.length + '件' : '');
+    cells += '<button class="day' + (d.getMonth() !== mo-1 ? ' out' : '') + (s === today() ? ' today' : '') + (s === ui.sel ? ' sel' : '') + (bs.length ? ' booked' : '') + '" data-day="' + s + '" aria-label="' + esc(lab) + '">' +
+      '<span class="n">' + d.getDate() + '</span>' +
+      '<span class="mks">' + (gs.length ? '<i class="dlm">〆</i>' : '') + (bs.length ? '<span class="mk book">' + PERSON + '</span>' : '') + rings.map(t => '<span class="mk shp">' + shapeSvg(t, 21) + '</span>').join('') + '</span>' +
+      (bs.length ? '<span class="bt">' + esc(bs[0].time || '予約') + (bs.length > 1 ? '+' + (bs.length-1) : '') + '</span>' : '') +
+      (ps.length ? '<span class="pms">' + ps.slice(0,4).map(p => '<i class="pm' + (p.done ? ' past' : '') + (p.status === 'draft' ? ' drf' : '') + '" style="background:' + (SNS[p.sns]||SNS.threads).c + '"></i>').join('') + '</span>' : '') + '</button>';
+  }
+  const sg = S.goals.filter(g => g.deadline === ui.sel), sp = asc(S.posts.filter(p => p.date === ui.sel)), ss = slotsOn(ui.sel), sb = booksOn(ui.sel), selFull = isFull(ui.sel);
+  const agenda = '<div class="agenda"><h2 style="margin:12px 0 4px">' + md(ui.sel) + ' の予定</h2>' +
+    (sg.length + sp.length + ss.length + sb.length === 0 ? '<p class="empty">この日の予定はありません。</p>' : '') +
+    sb.map(b => { const g = goalOf(b.goal); return '<div class="row book"><div class="t">' + esc(b.time || '—') + '</div><div><span class="chipmk">' + PERSON + (b.done ? '来店済み' : '予約済み') + '</span> <b>' + esc(b.name) + '</b> さん ' + bookKindTag(b) + '<div class="meta">' + esc(g ? g.title : '') + (b.done ? '・' + esc(b.menu || '') + ' ' + yen(b.amount || 0) : '') + (b.note ? '・' + esc(b.note) : '') + '</div><div class="bgrid">' + (b.date <= today() && !b.done ? '<button class="btn sm pri" data-visit="' + b.id + '">施術後の記録</button>' : '') + (b.cust ? '<button class="btn sm ghost" data-cust="' + b.cust + '">カルテ</button>' : '') + '<button class="btn sm ghost" data-edit-book="' + b.id + '">変更</button><button class="btn sm ghost" data-del-book="' + b.id + '" style="color:var(--acc)">取り消す</button></div></div></div>'; }).join('') +
+    ss.map(x => '<div class="row"><div class="t s">' + (x.time ? esc(x.time) + '<span class="e">〜' + esc(x.end || '') + '</span>' : '受付') + '</div><div>' + shapeSvg(x.g.type, 16) + ' ' + tyTag(x.g.type) + ' <b>' + esc(x.g.title) + '</b><div class="meta">' + (selFull ? '予約で埋まっています' : ui.sel < today() ? '過ぎた日' : GLYPH[shapeOf(x.g.type)] + ' 空きあり') + '</div></div></div>').join('') +
+    sg.map(g => '<div class="row"><div class="t s" style="color:var(--acc)">〆 締切</div><div><b>' + esc(g.title) + '</b><div class="meta">' + (g.needed ? 'あと' + Math.max(0, g.needed - gotOf(g)) + '人' : '人数未設定') + '</div></div></div>').join('') +
+    sp.map(p => '<div class="row" data-edit-post="' + p.id + '" style="cursor:pointer"><div class="t">' + esc(p.time || '—') + '</div><div><div>' + badge(p.sns) + '<span class="meta">' + (p.done ? '投稿済み' : p.status === 'draft' ? '承認待ち' : '予約投稿') + '</span></div><div class="txt">' + esc(p.text || (p.sns === 'instagram' ? 'ストーリー画像' : '')) + '</div></div></div>').join('') +
+    (ss.length && !selFull && ui.sel >= today() ? '<button class="btn dark wide" data-a="book-here" style="margin-top:8px">' + PERSON + ' この日に予約を入れる</button>' : '') + '</div>';
+  const types = [...new Set(S.goals.filter(g => g.status === '募集中').map(g => g.type))];
+  return '<div class="month"><button class="icon" data-mon="-1" aria-label="前の月">‹</button><div style="text-align:center"><b>' + y + '年' + mo + '月</b>' + (ui.month !== today().slice(0,7) ? '<br><button class="link" data-a="go-today">今日に戻る</button>' : '') + '</div><button class="icon" data-mon="1" aria-label="次の月">›</button></div>' +
+    '<div class="legend"><span><i class="mk book">' + PERSON + '</i>予約済み</span>' + (types.length ? types : ['カットモデル']).map(t => '<span>' + shapeSvg(t, 18) + esc(t.replace('モデル','')) + 'の空き</span>').join('') + '<span><i class="dlm st">〆</i>締切</span><span><i class="pm" style="background:#857a74"></i>投稿</span></div>' +
+    '<div class="cal" id="cal">' + cells + '</div>' +
+    '<div class="legend sm">' + Object.keys(SNS).map(k => '<span><i class="pm" style="background:' + SNS[k].c + '"></i>' + SNS[k].n + '</span>').join('') + '</div>' +
+    agenda +
+    '<div class="perday">1日に受けられる人数<select id="perday" aria-label="1日に受けられる人数">' + [1,2,3,4].map(n => '<option value="' + n + '"' + (n === S.profile.perDay ? ' selected' : '') + '>' + n + '人</option>').join('') + '</select><span>埋まった日は空きの○が消えます</span></div>';
+}
+
+/* ---------- 募集 ---------- */
+function goalCard(g){
+  const off = g.status !== '募集中', got = gotOf(g), l = g.deadline ? left(g.deadline) : null, full = g.needed && got >= g.needed;
+  const pct = g.needed ? Math.min(100, Math.round(got / g.needed * 100)) : 0;
+  const ps = S.posts.filter(p => p.goal === g.id), likes = ps.reduce((a,p) => a + (p.likes||0), 0), views = ps.reduce((a,p) => a + (p.views||0), 0);
+  const bks = S.bookings.filter(b => b.goal === g.id && b.date >= today()).sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time));
+  const free = off ? [] : upcoming(g, 30).filter(x => !x.full).slice(0, 6);
+  const rows = [['期間', md(g.start) + ' 〜 ' + dl(g)],['受付日時', slotText(g)],['場所', g.place],['対象', g.target],['料金', feeText(g)],['お礼', g.reward],['内容', g.menu],['トピック', g.topic],['メモ', g.note]].filter(r => r[1]);
+  return '<div class="card' + (off ? ' off' : '') + '"><div class="top"><span class="ttl">' + esc(g.title) + '</span><span class="st' + (off ? ' end' : '') + '">' + esc(g.status) + '</span></div>' +
+    '<div style="margin-top:4px">' + tyTag(g.type) + (off ? '' : ' <span class="left' + (full ? ' okk' : '') + '">' + (full ? '集まりました' : l === null ? '締切なし' : l < 0 ? '締切を過ぎています' : l === 0 ? '今日が締切' : '締切まであと' + l + '日') + '</span>') + '</div>' +
+    '<dl class="cond">' + rows.map(r => '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl>' +
+    (g.needed ? '<div class="bar"><i class="' + (full ? 'full' : '') + '" style="width:' + pct + '%"></i></div>' : '') +
+    '<div class="ctl"><span class="cnt">' + got + '<small>' + (g.needed ? ' / ' + g.needed + '人' : '人確定（必要人数は未設定）') + '</small></span>' +
+    (off ? '' : '<button class="btn sm" data-dec="' + g.id + '" aria-label="1人減らす">−1</button><button class="btn sm pri" data-inc="' + g.id + '" aria-label="1人増やす">＋1人</button>') + '</div>' +
+    (off ? '' : '<div class="meta" style="margin-top:8px">予約：' + (bks.length ? bks.map(b => md(b.date) + ' ' + esc(b.time) + ' ' + esc(b.name) + 'さん').join('、') : 'まだありません') + '</div><div class="meta">直近の空き：' + (free.length ? free.map(x => md(x.date)).join('・') : 'ありません') + '</div>') +
+    '<div class="meta" style="margin-top:6px">投稿' + ps.length + '件' + (views ? '・表示 ' + fmtN(views) : '') + (likes ? '・いいね ' + fmtN(likes) : '') + '</div>' +
+    '<div class="leads"><h4>問い合わせ（' + g.leads.length + '）</h4>' + (g.leads.length ? g.leads.map(x => { const b = S.bookings.find(b => b.leadId === x.id); return '<div class="lead">' + badge(x.sns) + '<b>' + esc(x.handle) + '</b><button class="ls' + (x.status === '確定' || x.status === '来店済み' ? ' fix' : '') + '" data-ls="' + g.id + '|' + x.id + '" aria-label="状態を進める">' + esc(x.status) + ' ›</button><span class="meta" style="flex-basis:100%">' + esc((b ? '予約 ' + md(b.date) + ' ' + (b.time || '') + '　' : '') + (x.date ? md(x.date) + '　' : '') + (x.note || '')) + '</span></div>'; }).join('') : '<p class="empty" style="padding:0">まだありません。</p>') +
+    '<button class="btn sm ghost wide" data-add-lead="' + g.id + '">＋ 問い合わせを記録</button></div>' +
+    '<div class="bgrid"><button class="btn sm pri" data-draft="' + g.id + '">投稿文を作る</button><button class="btn sm" data-story="' + g.id + '">ストーリー画像</button>' + (off ? '<button class="btn sm" data-again="' + g.id + '">再募集する</button>' : '<button class="btn sm dark" data-book-goal="' + g.id + '">予約を入れる</button>') + '<button class="btn sm ghost" data-edit-goal="' + g.id + '">編集</button></div></div>';
+}
+function viewGoals(){
+  const list = S.goals.filter(g => ui.gfilter === 'すべて' || (ui.gfilter === '募集中' ? g.status === '募集中' : g.status !== '募集中')).sort((a,b) => ui.gfilter === '募集中' ? endOf(a).localeCompare(endOf(b)) : b.start.localeCompare(a.start));
+  return '<h2 style="margin-top:4px">募集と条件</h2><div class="chips">' + ['募集中','終了','すべて'].map(k => '<button class="chip" data-gf="' + k + '" aria-pressed="' + (ui.gfilter === k) + '">' + k + '（' + S.goals.filter(g => k === 'すべて' || (k === '募集中' ? g.status === '募集中' : g.status !== '募集中')).length + '）</button>').join('') + '</div>' +
+    '<button class="btn pri wide" data-a="new-goal" style="margin-bottom:12px">＋ 募集を追加</button>' +
+    '<div class="cards">' + (list.map(goalCard).join('') || '<p class="empty">該当する募集はありません。</p>') + '</div>';
+}
+
+/* ---------- 投稿 ---------- */
+const thumbs = (imgs, removable) => imgs.length || removable ? '<div class="thumbs">' + imgs.map((im,i) => { const u = safeUrl(im.url); return u ? '<span class="thumb">' + (removable ? '<img src="' + esc(u) + '" alt="添付写真' + (i+1) + '">' : '<button type="button" class="thumb" data-view-img="' + esc(u) + '" aria-label="写真を大きく見る"><img src="' + esc(u) + '" alt="添付写真' + (i+1) + '" loading="lazy"></button>') + (removable ? '<button type="button" class="x" data-rm-img="' + i + '" aria-label="この写真を外す">×</button>' : '') + '</span>' : ''; }).join('') + (removable ? (assets ? '<label class="addph">＋写真<input type="file" accept="image/*" multiple id="phin"></label>' : '<span class="meta">写真の追加はこの画面ではできません</span>') : '') + '</div>' : '';
+function postCard(p, next){
+  const g = goalOf(p.goal), st = [['表示',p.views],['いいね',p.likes],['コメント',p.comments],['再投稿',p.reposts]].filter(x => x[1] != null && x[1] !== 0);
+  const story = p.sns === 'instagram', tp = TPL.find(t => t.id === ((p.story && p.story.tpl) || p.tpl));
+  return '<div class="post' + (next || isDue(p) ? ' next' : '') + '"><div class="when">' + badge(p.sns) + '<b>' + md(p.date) + '</b>' + (p.time ? '<span>' + esc(p.time) + '</span>' : '') + (isDue(p) ? '<span class="tag due">投稿の時間です</span>' : next ? '<span class="tag">次の投稿</span>' : '') + (p.topic && !story ? '<span class="meta">› ' + esc(p.topic) + '</span>' : '') + '</div>' +
+    (g ? '<div style="margin-bottom:4px">' + tyTag(g.type) + ' <span class="meta">' + esc(g.title) + '</span></div>' : '') +
+    (story ? '<div class="meta">テンプレ：' + esc(tp ? tp.name : '未選択') + '</div>' : '') +
+    (p.text ? '<div class="txt" data-more>' + esc(p.text) + '</div>' : '') + (p.media && !p.images.length ? '<div class="meta">添付：' + esc(p.media) + '</div>' : '') +
+    (p.tags && p.tags.length ? '<div class="tags">' + p.tags.map(t => '<span>#' + esc(t) + '</span>').join('') + '</div>' : '') +
+    thumbs(p.images, false) +
+    (p.sns === 'threads' && !p.done && p.images.length ? '<p class="meta" style="margin:4px 0 0">写真はThreadsの画面で追加してください（写真をタップすると保存できます）</p>' : '') +
+    (thLen(withTags(p)) > 500 && p.sns === 'threads' && !p.done ? '<p class="warn" style="margin:6px 0 0">Threadsは500文字までです（今 ' + thLen(withTags(p)) + '文字）</p>' : '') +
+    (st.length ? '<div class="stats">' + st.map(x => '<span>' + x[0] + ' <b>' + fmtN(x[1]) + '</b></span>').join('') + '</div>' : '') +
+    autoBox(p) + '<div class="bgrid c3">' + (p.sns === 'threads' && !p.done && !isAuto(p) ? '<a class="btn sm th" href="' + esc(thUrl(p)) + '" target="_blank" rel="noopener" data-th="' + p.id + '">' + TH_ICON + 'Threadsで投稿</a>' : story ? '<button class="btn sm" data-story-post="' + p.id + '">画像</button>' : '<button class="btn sm" data-copy="' + p.id + '">コピー</button>') +
+    (p.done ? '<button class="btn sm ghost" data-reuse="' + p.id + '">これで予約</button>' : '<button class="btn sm pri" data-done="' + p.id + '">投稿済み</button>') +
+    '<button class="btn sm ghost" data-edit-post="' + p.id + '">' + (p.done ? '反応・編集' : '編集') + '</button></div></div>';
+}
+/* ---------- AIに依頼 → 承認 ---------- */
+const isDraft = p => p.status === 'draft';
+const AIQ = ['来週のカットモデル募集を3本', '空きが多い日の追い投稿を2本', 'インスタストーリー用の一言を1本', '締切が近い募集の最終告知'];
+function aiBox(){
+  return '<div class="aibox"><div class="aih"><span class="aiic">✦</span><b>AIに依頼</b><span class="meta">下書きを作り、承認したものだけ予約されます</span></div>' +
+    '<textarea id="aireq" rows="3" placeholder="例：来週のカットモデル募集を3本。平日夜の空きを強調して">' + esc(ui.aireq || '') + '</textarea>' +
+    '<div class="chips">' + AIQ.map(q => '<button class="chip" data-aiq="' + esc(q) + '">' + esc(q) + '</button>').join('') + '</div>' +
+    '<div class="two"><label>SNS<select id="aisns" class="aisel"><option value="">おまかせ</option>' + Object.keys(SNS).map(k => '<option value="' + k + '"' + (ui.aisns === k ? ' selected' : '') + '>' + SNS[k].n + '</option>').join('') + '</select></label><label>本数<select id="ain" class="aisel">' + [1,2,3,4,5].map(n => '<option' + (+(ui.ain || 3) === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label></div>' +
+    '<button class="btn pri wide" data-a="ai-go"' + (ui.aiBusy ? ' disabled' : '') + '>' + (ui.aiBusy ? 'AIが下書きを作っています…' : '下書きを作ってもらう') + '</button>' +
+    (sampler ? '' : '<p class="meta" style="margin:6px 0 0">Museが未登録のため、募集条件から自動で下書きを作ります。右上の設定でAPIキーを登録すると、AIが書きます。</p>') + '</div>';
+}
+function draftCard(p){
+  const g = goalOf(p.goal), n = thLen(withTags(p));
+  return '<div class="post draft"><div class="when">' + badge(p.sns) + '<b>' + md(p.date) + '</b><span>' + esc(p.time || '') + '</span><span class="tag wait">承認待ち</span></div>' +
+    (g ? '<div style="margin-bottom:4px">' + shapeSvg(g.type, 14) + ' ' + tyTag(g.type) + ' <span class="meta">' + esc(g.title) + '</span></div>' : '') +
+    (p.sns === 'instagram' ? '<div class="meta">ストーリー画像に載せる一言</div>' : '') +
+    '<div class="txt full">' + esc(p.text) + '</div>' +
+    (p.tags && p.tags.length ? '<div class="tags">' + p.tags.map(t => '<span>#' + esc(t) + '</span>').join('') + '</div>' : '') +
+    (p.reason ? '<p class="meta" style="margin:6px 0 0">AIの狙い：' + esc(p.reason) + '</p>' : '') +
+    (p.sns === 'threads' && n > 500 ? '<p class="warn" style="margin:6px 0 0">500文字を超えています（' + n + '文字）。直してから承認してください</p>' : '') +
+    '<div class="bgrid"><button class="btn sm pri" data-approve="' + p.id + '"' + (p.sns === 'threads' && n > 500 ? ' disabled' : '') + '>承認する</button><button class="btn sm" data-edit-post="' + p.id + '">直して承認</button><button class="btn sm" data-rework="' + p.id + '">作り直す</button><button class="btn sm ghost" data-reject="' + p.id + '" style="color:var(--acc)">却下</button></div></div>';
+}
+function parseJSON(t){ try { return JSON.parse(t); } catch(e) {} const m = String(t || '').match(/\{[\s\S]*\}/); if (m) { try { return JSON.parse(m[0]); } catch(e) {} } return null; }
+async function askJSON(prompt){
+  if (sampler.json) { try { return await sampler.json(prompt, {cache:false, modelTier:'default'}); } catch(e) { if (e && (e.code === 'not_granted' || e.code === 'rate_limited')) throw e; } }
+  const r = await sampler(prompt + '\n\nJSONだけを返してください。', {cache:false, modelTier:'default'}); return parseJSON(r.text);
+}
+function slotTimeFor(i){ const best = S.posts.filter(p => p.done && p.time && (p.likes || p.views)).sort((a,b) => (b.likes||0) - (a.likes||0))[0]; return best ? best.time : (i % 2 ? '12:15' : '20:00'); }
+function fixDraft(x, i, act){
+  const lim = hzEnd(), tomorrow = addDays(1);
+  const g = goalOf(x.goalId) || act[i % Math.max(1, act.length)];
+  let date = /^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date : addDays(1 + i);
+  if (date < today()) date = tomorrow; if (date > lim) date = lim;
+  const time = /^\d{2}:\d{2}$/.test(x.time || '') ? x.time : slotTimeFor(i);
+  const sns = SNS[x.sns] ? x.sns : 'threads';
+  return {id:uid(), status:'draft', sns, goal:g ? g.id : '', date, time, text:cleanAI(x.text || ''), tags:parseTags((x.tags || []).join(' ')), topic:sns === 'threads' ? String(x.topic || (g && g.topic) || '').slice(0, 50) : '', reason:String(x.reason || '').slice(0, 60), media:'', images:[], tpl:'', done:false, views:null, likes:null, comments:null, reposts:null, aiReq:ui.aireq || ''};
+}
+async function aiGenerate(){
+  const req = (ui.aireq || '').trim() || 'モデル募集の投稿を作って', n = Math.min(5, Math.max(1, +(ui.ain || 3))), sns = ui.aisns || '';
+  const act = S.goals.filter(g => g.status === '募集中');
+  if (!act.length) return toast('募集中の募集がありません。先に募集を追加してください');
+  ui.aiBusy = true; render();
+  let drafts = [];
+  try {
+    if (sampler) {
+      const ex = asc(S.posts.filter(p => p.done && p.text && p.sns !== 'instagram')).reverse().slice(0, 3).map(p => '---\n' + p.text).join('\n');
+      const prompt = RULE + '\n美容師から次の依頼がありました。依頼に沿って、SNSの募集投稿の下書きをJSONで作ってください。\n\n依頼：' + req +
+        '\n\n条件：\n・下書きの数は' + n + '本（依頼に本数が書いてあればそれに従う。最大5本）\n・SNS：' + (sns ? SNS[sns].n + 'のみ' : '依頼から判断。指定がなければThreads') +
+        '\n・投稿日時は ' + today() + ' 〜 ' + hzEnd() + ' の範囲で、今より後。同じ日時に重ねない。反応が良かった過去の投稿の時間帯を参考にする' +
+        '\n・載せる受付日は、各募集の「空いている受付日」だけ。予約で埋まった日と ' + hzEnd() + ' より先の日は書かない' +
+        '\n・Threadsは本文とハッシュタグを合わせて500文字以内。ハッシュタグは0〜3個で、#は付けずに配列で返す' +
+        '\n・インスタストーリー（sns: instagram）の場合、text はストーリー画像に載せる一言（30字以内）' +
+        '\n・過去の投稿の口調・絵文字・構成に合わせる。料金・お礼・場所など、データにないことは書かない。マークダウンや補足説明は書かない' +
+        '\n\n募集のID一覧：\n' + act.map(g => g.id + '：' + g.title).join('\n') +
+        '\n\n出力の形：{"drafts":[{"sns":"threads","goalId":"募集のID","date":"YYYY-MM-DD","time":"HH:MM","text":"本文","tags":["カットモデル"],"topic":"Threadsのトピック（任意）","reason":"この投稿の狙い（20字程度）"}]}' +
+        '\n\n' + context() + '\n\n過去の投稿の例：\n' + ex;
+      const out = await askJSON(prompt);
+      drafts = ((out && out.drafts) || []).slice(0, 5).map((x, i) => fixDraft(x, i, act)).filter(d => d.text);
+    }
+    if (!drafts.length) drafts = Array.from({length:n}, (_, i) => { const g = act[i % act.length]; return fixDraft({sns:sns || 'threads', goalId:g.id, date:addDays(1 + i*2), text:sns === 'instagram' ? g.title + '募集中です' : draftText(g), tags:(TAGSETS[g.type] || []).slice(0, 2), reason:'募集条件から自動作成'}, i, act); });
+  } catch(e) {
+    ui.aiBusy = false; render(); return toast(e && e.code === 'rate_limited' ? '少し時間をおいてからもう一度お試しください' : 'AIで作れませんでした。もう一度お試しください');
+  }
+  S.posts.push(...drafts); ui.aiBusy = false; ui.aireq = ''; save(); render(); toast(drafts.length + '本の下書きができました。内容を確認して承認してください');
+}
+function reworkForm(p){
+  dlg().innerHTML = '<form class="f" id="rf"><div class="grab"></div><h3>作り直す</h3><div class="note" style="white-space:pre-wrap;max-height:30vh;overflow:auto">' + esc(p.text) + '</div>' +
+    '<label>どう直しますか？<textarea class="s" name="how" required maxlength="200" placeholder="例：もっと短く。空いている日を強調して"></textarea></label>' +
+    '<div class="chips wrap">' + ['もっと短く','絵文字を少なめに','もっと丁寧に','空いている日を強調','親しみやすく'].map(q => '<button type="button" class="chip" data-how="' + q + '">' + q + '</button>').join('') + '</div>' +
+    '<div class="acts"><button type="button" class="btn" data-a="close">やめる</button><button class="btn pri" id="rfgo">' + (sampler ? 'AIで作り直す' : 'AIにつながっていません') + '</button></div></form>';
+  openDlg();
+  const form = document.getElementById('rf');
+  form.addEventListener('click', e => { const c = e.target.closest('[data-how]'); if (!c) return; e.stopPropagation(); const t = form.elements.how; t.value = (t.value ? t.value + '。' : '') + c.dataset.how; });
+  form.onsubmit = async e => { e.preventDefault(); if (!sampler) return toast('この画面ではAIを使えません'); const b = document.getElementById('rfgo'); b.disabled = true; b.textContent = '作り直しています…';
+    try { const g = goalOf(p.goal);
+      const r = await sampler(RULE + '\n次の投稿の下書きを、指示に沿って書き直してください。書き直した本文だけを返してください。コードブロックや説明は付けない。' + (p.sns === 'threads' ? 'ハッシュタグ（' + tagStr(p.tags) + '）と合わせて500文字以内。' : '') + (p.sns === 'instagram' ? '30字以内の一言にする。' : '') + '\n\n指示：' + form.elements.how.value + '\n\n今の下書き：\n' + p.text + (g ? '\n\n募集の条件：' + g.title + ' / 受付 ' + slotText(g, true) + ' / 空いている日 ' + upcoming(g, 30).filter(x => !x.full).map(x => md(x.date)).join('・') + ' / 場所 ' + g.place + ' / 料金 ' + (feeText(g) || '未設定') + ' / お礼 ' + (g.reward || 'なし') : ''), {cache:false, modelTier:'default'});
+      p.text = cleanAI(r.text) || p.text; dlg().close(); save(); render(); toast('作り直しました');
+    } catch(err) { b.disabled = false; b.textContent = 'AIで作り直す'; toast('作り直せませんでした'); } };
+}
+
+function viewPosts(){
+  const all = S.posts.filter(p => ui.filter === 'all' || p.sns === ui.filter);
+  const drafts = asc(all.filter(p => p.status === 'draft')), up = asc(all.filter(p => !p.done && p.status !== 'draft')), past = asc(all.filter(p => p.done)).reverse();
+  const nowK = today() + ' ' + new Date().toTimeString().slice(0,5), nextId = (up.find(p => key(p) >= nowK) || {}).id;
+  const sel = S.profile.storyTpls.map(id => (TPL.find(t => t.id === id)||{}).name).filter(Boolean);
+  return '<h2 style="margin-top:4px">投稿の予定と履歴</h2>' +
+    (drafts.length ? '<div class="grp" style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><span>承認待ち（' + drafts.length + '）</span>' + (drafts.length > 1 ? '<button class="btn sm" data-a="approve-all">すべて承認</button>' : '') + '</div>' + drafts.map(draftCard).join('') : '') +
+    aiBox() +
+    '<div class="chips">' + [['all','すべて']].concat(Object.keys(SNS).map(k => [k,SNS[k].n])).map(([k,n]) => '<button class="chip" data-f="' + k + '" aria-pressed="' + (ui.filter === k) + '">' + n + '</button>').join('') + '</div>' +
+    '<button class="btn pri wide" data-a="new-post">＋ 投稿を予約</button>' +
+    '<div class="grp">これからの投稿（' + up.length + '）</div>' + (up.map(p => postCard(p, p.id === nextId)).join('') || '<p class="empty">予約はまだありません。「募集」タブの「この条件で投稿文を作る」から作れます。</p>') +
+    '<div class="grp">投稿済み（' + past.length + '）</div>' + (past.map(p => postCard(p, false)).join('') || '<p class="empty">まだありません。</p>') +
+    '<div class="grp">設定</div>' +
+    '<div class="tplbar"><div><b>予約投稿・載せる日程</b><div class="meta">' + md(hzEnd()) + 'までの日程だけ受け付けます</div></div><select id="horizon" class="hzsel" aria-label="受け付ける範囲">' + HZ.map(([k,n]) => '<option value="' + k + '"' + ((S.profile.horizon || '1m') === k ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>' +
+    '<div class="tplbar"><div><b>ストーリーのテンプレ</b><div class="meta">' + esc(sel.join('・') || '未選択') + '</div></div><button class="btn sm" data-a="tpls">選び直す</button></div>';
+}
+
+/* ---------- ストーリー画像 ---------- */
+const FONT = (s, w) => (w || 700) + ' ' + s + 'px "Zen Kaku Gothic New", sans-serif';
+const SERIF = (s, w) => (w || 500) + ' ' + s + 'px "Cormorant Garamond", "Times New Roman", serif';
+let fontsOk = null;
+const fontsReady = () => fontsOk || (fontsOk = (document.fonts && document.fonts.load ? Promise.all([FONT(40,700), FONT(40,500), SERIF(40,500), SERIF(40,400)].map(f => document.fonts.load(f, '0123456789/abcJune月'))).catch(() => {}) : Promise.resolve()));
+const imgCache = {};
+const loadImg = u => imgCache[u] || (imgCache[u] = new Promise((ok, ng) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = ng; i.src = u; }));
+function cover(c,img,x,y,w,h){ const s = Math.max(w/img.width, h/img.height), iw = img.width*s, ih = img.height*s; c.save(); c.beginPath(); c.rect(x,y,w,h); c.clip(); c.drawImage(img, x+(w-iw)/2, y+(h-ih)/2, iw, ih); c.restore(); }
+function lines(c, text, maxW){
+  const out = []; let line = '';
+  for (const ch of String(text || '')) { if (ch === '\n') { out.push(line); line = ''; continue; } const t = line + ch; if (c.measureText(t).width > maxW && line) { out.push(line); line = ch; } else line = t; }
+  if (line) out.push(line); return out;
+}
+const ENM = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const RING = [['ローズ','#b48a7a'],['オリーブ','#7b8a3c'],['セージ','#7f9a74'],['ピンク','#d29a92'],['グレージュ','#9b8f86']];
+function storyMonth(g){ const u = upcoming(g, 60); return (u[0] ? u[0].date : (g.start > today() ? g.start : today())).slice(0,7); }
+function storyMonths(g){ const a = storyMonth(g), out = [a], lim = endOf(g) < hzEnd() ? endOf(g) : hzEnd(); let [y,m] = a.split('-').map(Number); for (let i = 0; i < 2; i++) { m++; if (m > 12) { m = 1; y++; } const s = y + '-' + pad(m); if (s + '-01' <= lim) out.push(s); } return out; }
+function defCaption(g){
+  const f = g.fee || {}, money = f.mode === 'free' ? (g.title.includes('無料') ? '' : '無料です') : feeText(g) ? feeText(g) + 'です' : '';
+  return [g.title + '様募集中です🌱', money, g.reward ? 'お礼：' + g.reward : ''].filter(Boolean).join(' ');
+}
+function storyOpts(o, g){
+  const d = {tpl:(S.profile.storyTpls[0] || 'snap'), color:RING[0][1], month:g ? storyMonth(g) : today().slice(0,7), scope:'one', booked:'hide', photo:'', note:''};
+  const dt = d.tpl; o = Object.assign(d, o || {}); Object.keys(o).forEach(k => { if (o[k] === undefined || o[k] === null) delete o[k]; }); o = Object.assign({}, {tpl:dt, color:RING[0][1], month:d.month, scope:'one', booked:'hide', photo:'', note:''}, o); if (!TPL.some(t => t.id === o.tpl)) o.tpl = dt; return o;
+}
+async function drawStory(cv, g, o){
+  cv.width = 1080; cv.height = 1920; const c = cv.getContext && cv.getContext('2d'); if (!c) return;
+  o = storyOpts(o, g); await fontsReady();
+  c.clearRect(0,0,1080,1920); c.textBaseline = 'alphabetic'; c.shadowBlur = 0;
+  if (!g) { c.fillStyle = '#f3ece8'; c.fillRect(0,0,1080,1920); c.fillStyle = '#7d706a'; c.font = FONT(48); c.textAlign = 'center'; c.fillText('募集を選んでください', 540, 960); return; }
+  const usePhoto = o.tpl !== 'plain', url = usePhoto ? safeUrl(o.photo) : ''; let img = null;
+  if (url) { try { img = await loadImg(url); } catch(e) { img = null; } }
+  if (img) cover(c, img, 0, 0, 1080, 1920);
+  else { const gr = c.createLinearGradient(0,0,0,1920); gr.addColorStop(0, o.tpl === 'plain' ? '#f6ece9' : '#e5c5c0'); gr.addColorStop(1, o.tpl === 'plain' ? '#e7eee2' : '#b4c4ac'); c.fillStyle = gr; c.fillRect(0,0,1080,1920); }
+  const goals = o.scope === 'all' ? S.goals.filter(x => x.status === '募集中') : [g];
+  const [yy,mm] = o.month.split('-').map(Number), first = new Date(yy,mm-1,1), days = new Date(yy,mm,0).getDate(), off = (first.getDay()+6)%7, rows = Math.ceil((off+days)/7);
+  const G = {snap:{x:150,w:780,top:.62,head:.30}, wide:{x:60,w:960,top:.42,head:.40}, plain:{x:90,w:900,top:.5,head:.32}}[o.tpl];
+  const x = G.x, w = G.w, padX = w*.07, cw = (w - padX*2)/7, ch = cw*1.12, headH = w*G.head, wdH = 52;
+  const cap = o.note || (o.tpl === 'wide' ? '' : defCaption(g));
+  c.font = FONT(Math.round(w*.04), 500); const capL = cap ? lines(c, cap, w - 70).slice(0, 4) : [], capLH = Math.round(w*.04*1.55);
+  const types = o.scope === 'all' ? [...new Set(goals.map(x => x.type))] : [], legH = types.length > 1 ? 70 : 0;
+  const h = legH + headH + wdH + rows*ch + (capL.length ? 50 + capL.length*capLH + 40 : (o.tpl === 'wide' ? 170 : 60));
+  const y = Math.max(40, Math.round((1920 - h) * G.top));
+  c.fillStyle = '#ffffff'; c.fillRect(x, y, w, h);
+  c.fillStyle = '#4a4a4a'; c.textAlign = 'left';
+  const mx = x + padX, base = y + headH - w*.06;
+  c.font = SERIF(Math.round(w*.165), 500); c.fillText(String(mm), mx, base); const mw = c.measureText(String(mm)).width;
+  c.font = SERIF(Math.round(w*.06), 300); c.fillText('/', mx + mw + w*.03, base - w*.05);
+  const tx = mx + mw + w*.1; if ('letterSpacing' in c) c.letterSpacing = Math.round(w*.006) + 'px';
+  c.font = SERIF(Math.round(w*.052), 500); c.fillText(String(yy), tx, base - w*.075); c.fillText(ENM[mm-1], tx, base - w*.005);
+  if ('letterSpacing' in c) c.letterSpacing = '0px';
+  const gx = x + padX, gy = y + headH + wdH;
+  c.textAlign = 'center'; c.font = SERIF(Math.round(w*.032), 500);
+  ['mon','tue','wed','thu','fri','sat','sun'].forEach((d,i) => { c.fillStyle = i === 5 ? '#6f9fb3' : i === 6 ? '#c45a55' : '#6a6a6a'; c.fillText(d, gx + cw*i + cw/2, gy - 18); });
+  c.strokeStyle = '#cfcfcf'; c.lineWidth = 1.5;
+  for (let r = 0; r <= rows; r++) { c.beginPath(); c.moveTo(gx, gy + r*ch); c.lineTo(gx + cw*7, gy + r*ch); c.stroke(); }
+  for (let i = 0; i <= 7; i++) { c.beginPath(); c.moveTo(gx + cw*i, gy); c.lineTo(gx + cw*i, gy + rows*ch); c.stroke(); }
+  for (let d = 1; d <= days; d++) {
+    const k = off + d - 1, col = k%7, cx = gx + cw*col, cy = gy + ch*Math.floor(k/7), s = yy + '-' + pad(mm) + '-' + pad(d);
+    c.textAlign = 'left'; c.font = SERIF(Math.round(w*.036), 500); c.fillStyle = col === 5 ? '#6f9fb3' : col === 6 ? '#c45a55' : '#555'; c.fillText(String(d), cx + cw*.1, cy + cw*.3);
+    const og = s >= today() && s <= hzEnd() ? goals.filter(gg => slotFor(gg, s)) : [];
+    if (!og.length) continue;
+    const ox = cx + cw/2, oy = cy + ch*.6, r = cw*.33;
+    if (isFull(s)) { if (o.booked === 'x') { c.strokeStyle = '#a9a9a9'; c.lineWidth = 3; c.beginPath(); c.moveTo(ox-r*.6,oy-r*.6); c.lineTo(ox+r*.6,oy+r*.6); c.moveTo(ox+r*.6,oy-r*.6); c.lineTo(ox-r*.6,oy+r*.6); c.stroke(); } }
+    else { const shs = o.scope === 'all' ? [...new Set(og.map(gg => shapeOf(gg.type)))].slice(0,2) : ['circle'];
+      shs.forEach((sh, si) => { const rr2 = shs.length > 1 ? r*.62 : r, sx = shs.length > 1 ? ox + (si ? rr2*1.05 : -rr2*1.05) : ox;
+        c.strokeStyle = o.color; c.lineWidth = Math.max(3, w*.0045);
+        if (sh === 'circle' || typeof Path2D === 'undefined') { c.beginPath(); c.arc(sx, oy, rr2, 0, Math.PI*2); c.stroke(); }
+        else { const k = rr2*2/19; c.save(); c.translate(sx - 12*k, oy - 12*k); c.scale(k, k); c.lineWidth = Math.max(3, w*.0045) / k; c.lineJoin = 'round'; c.stroke(new Path2D(SPATH[sh])); c.restore(); } }); }
+    c.strokeStyle = '#cfcfcf'; c.lineWidth = 1.5;
+  }
+  if (legH) { c.font = FONT(Math.round(w*.034), 500); c.fillStyle = '#6a6a6a'; c.textAlign = 'center'; c.fillText(types.map(t => GLYPH[shapeOf(t)] + ' ' + t.replace('モデル','')).join('　'), x + w/2, gy + rows*ch + 52); }
+  if (capL.length) {
+    c.font = FONT(Math.round(w*.04), 500); c.fillStyle = o.color; c.strokeStyle = o.color; c.lineWidth = 2; c.textAlign = 'center';
+    let ty = gy + rows*ch + legH + 50 + capLH*.75;
+    capL.forEach(l => { c.fillText(l, x + w/2, ty); const lw = c.measureText(l).width; c.beginPath(); c.moveTo(x + w/2 - lw/2, ty + 10); c.lineTo(x + w/2 + lw/2, ty + 10); c.stroke(); ty += capLH; });
+  }
+}
+async function saveCanvas(cv, name){
+  if (!cv.toBlob) return toast('画像を作れませんでした');
+  const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+  if (downloads) { try { await downloads.save({filename:name, data:blob}); toast('画像を保存しました'); return; } catch(e) { if (e && e.code === 'declined') return; } }
+  showImg(cv.toDataURL('image/png'), '長押しで画像を保存してください');
+}
+async function saveUrl(u){
+  try { const b = await (await fetch(u)).blob(); const ext = (b.type.split('/')[1] || 'jpg').replace('jpeg','jpg');
+    if (downloads) { await downloads.save({filename:'photo-' + today() + '.' + ext, data:b}); toast('写真を保存しました'); return; } } catch(e) { if (e && e.code === 'declined') return; }
+  toast('写真を長押しして保存してください');
+}
+function showImg(src, msg){
+  dlg().innerHTML = '<div class="f"><div class="grab"></div><h3>画像</h3><img class="bigimg" alt="" id="bigimg">' + (msg ? '<p class="meta" style="margin:0;text-align:center">' + esc(msg) + '</p>' : '') + '<div class="acts"><button class="btn" data-a="close">閉じる</button>' + (downloads && (src.startsWith('/_blob/') || src.startsWith('https://')) ? '<button class="btn pri" id="svimg">保存する</button>' : '') + '</div></div>';
+  document.getElementById('bigimg').src = src; openDlg();
+  const sv = document.getElementById('svimg'); if (sv) sv.onclick = () => saveUrl(src);
+}
+function allPhotos(extra){
+  const seen = new Set(), out = [];
+  (extra || []).concat(S.profile.bgPhotos || [], ...asc(S.posts).reverse().map(p => p.images || [])).forEach(im => { const u = safeUrl(im && im.url); if (u && !seen.has(u)) { seen.add(u); out.push({id:im.id, url:u}); } });
+  return out;
+}
+let pendingSave = false;
+function mountStory(box, st, getG, extraPhotos){
+  box.innerHTML = '<canvas class="story"></canvas><div class="sc" id="sctl"></div>';
+  const cv = box.querySelector('canvas'), ctl = box.querySelector('#sctl'); let t = null;
+  const draw = () => { clearTimeout(t); t = setTimeout(() => drawStory(cv, getG(), st), 60); };
+  const grp = (label, k, opts) => '<div class="sg"><span class="sgl">' + label + '</span><div class="chips">' + opts.map(([v,n,extra]) => '<button type="button" class="chip' + (extra ? ' sw' : '') + '" data-sk="' + k + '" data-sv="' + esc(v) + '" aria-pressed="' + (st[k] === v) + '"' + (extra ? ' style="--sw:' + v + '" aria-label="' + esc(n) + '"' : '') + '>' + (extra ? '' : esc(n)) + '</button>').join('') + '</div></div>';
+  const render = () => {
+    const g = getG(), photos = allPhotos(extraPhotos ? extraPhotos() : []), tpls = S.profile.storyTpls.length ? S.profile.storyTpls : TPL.map(x => x.id);
+    if (g && !storyMonths(g).includes(st.month) && st.month < storyMonth(g)) st.month = storyMonth(g);
+    if (!st.photo && photos[0]) st.photo = photos[0].url;
+    ctl.innerHTML = grp('テンプレ', 'tpl', tpls.map(id => [id, (TPL.find(x => x.id === id)||{}).name])) +
+      (g ? grp('月', 'month', [...new Set([st.month].concat(storyMonths(g)))].sort().map(m => [m, +m.slice(5) + '月'])) : '') +
+      grp('丸の色', 'color', RING.map(([n,v]) => [v, n, 1])) +
+      grp('埋まった日', 'booked', [['hide','丸を消す'],['x','✕を付ける']]) +
+      grp('載せる募集', 'scope', [['one','この募集だけ'],['all','募集中すべて']]) +
+      (st.tpl === 'plain' ? '' : '<div class="sg"><span class="sgl">背景の写真</span><div class="chips">' + photos.map(p => '<button type="button" class="phs" data-sk="photo" data-sv="' + esc(p.url) + '" aria-pressed="' + (st.photo === p.url) + '" aria-label="この写真を背景にする"><img src="' + esc(p.url) + '" alt=""></button>').join('') + (assets ? '<label class="phs add">＋<input type="file" accept="image/*" id="bgup"></label>' : '') + '</div></div>') +
+      '<label class="sg"><span class="sgl">カレンダー下の一言（空欄なら募集内容から自動）</span><input id="stnote" maxlength="80" value="' + esc(st.note) + '" placeholder="' + esc(g ? defCaption(g) : '') + '"></label>';
+    const up = ctl.querySelector('#bgup'); if (up) up.onchange = async e => { const f = e.target.files[0]; if (!f) return; toast('写真を保存しています…'); try { const r = await assets.upload(await shrink(f)); const im = {id:r.id, url:r.url || '/_blob/' + r.id}; S.profile.bgPhotos = (S.profile.bgPhotos || []).concat(im); pendingSave = true; st.photo = im.url; render(); draw(); } catch(err) { toast('写真を保存できませんでした'); } };
+    const nt = ctl.querySelector('#stnote'); nt.oninput = () => { st.note = nt.value.trim(); draw(); };
+  };
+  ctl.addEventListener('click', e => { const b = e.target.closest('[data-sk]'); if (!b) return; e.stopPropagation(); st[b.dataset.sk] = b.dataset.sv; render(); draw(); });
+  render(); draw();
+  return {cv, refresh(){ render(); draw(); }};
+}
+function storyDialog(g, p){
+  const st = storyOpts(p && p.story ? Object.assign({}, p.story) : {photo: p && p.images[0] ? p.images[0].url : ''}, g);
+  dlg().innerHTML = '<div class="f"><div class="grab"></div><h3>ストーリー画像</h3><p class="meta" style="margin:0">' + esc(g.title) + '・予約が入った日は自動で丸が消えます</p><div id="sbox"></div><div class="acts"><button class="btn" data-a="close">閉じる</button><button class="btn pri" id="ssave">画像を保存</button></div></div>';
+  openDlg(); dlg().scrollTop = 0;
+  const m = mountStory(document.getElementById('sbox'), st, () => g);
+  document.getElementById('ssave').onclick = () => { if (p) { p.story = Object.assign({}, st); p.tpl = st.tpl; pendingSave = true; } saveCanvas(m.cv, 'story-' + st.month + '.png'); };
+}
+function tplDialog(){
+  const g = S.goals.find(x => x.status === '募集中') || S.goals[0], photo = (allPhotos()[0] || {}).url || '', sel = new Set(S.profile.storyTpls);
+  dlg().innerHTML = '<div class="f"><div class="grab"></div><h3>ストーリーのテンプレを選ぶ</h3><p class="meta" style="margin:0">使うものを選んでおくと、ストーリーを作るときにこの中から選べます。</p><div class="tplgrid">' +
+    TPL.map(t => '<button type="button" class="tpl" data-tpl="' + t.id + '" aria-pressed="' + sel.has(t.id) + '"><canvas data-cv="' + t.id + '"></canvas><b>' + esc(t.name) + '</b><span class="meta">' + esc(t.desc) + '</span><span class="on">' + (sel.has(t.id) ? '✓ 使う' : '') + '</span></button>').join('') +
+    '</div><div class="acts"><button class="btn" data-a="close">やめる</button><button class="btn pri" id="tsave">決定</button></div></div>';
+  openDlg(); dlg().scrollTop = 0;
+  dlg().querySelectorAll('[data-cv]').forEach(cv => drawStory(cv, g, {tpl:cv.dataset.cv, photo}));
+  dlg().querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => { const id = b.dataset.tpl; sel.has(id) ? sel.delete(id) : sel.add(id); b.setAttribute('aria-pressed', sel.has(id)); b.querySelector('.on').textContent = sel.has(id) ? '✓ 使う' : ''; });
+  document.getElementById('tsave').onclick = () => { if (!sel.size) return toast('1つ以上選んでください'); S.profile.storyTpls = TPL.map(t => t.id).filter(id => sel.has(id)); dlg().close(); save(); render(); toast('テンプレを保存しました'); };
+}
+
+/* ---------- チャット ---------- */
+function viewChat(){
+  return '<h2 style="margin-top:4px">集客アシスタント</h2><p class="note">募集の条件・予約・問い合わせ・投稿の反応をもとに答えます。美容師の集客以外の質問には答えません。</p>' +
+    '<div class="chips">' + ['現状の集客状況を教えて','まだ空いている日はいつ？','カットモデルの追い投稿を作って'].map(q => '<button class="chip" data-q="' + esc(q) + '">' + esc(q) + '</button>').join('') + '</div>' +
+    '<div class="chat" id="chat"></div><form class="ask" id="ask"><input id="q" placeholder="例：今週は何を投稿すればいい？" autocomplete="off" aria-label="質問"><button class="btn pri">送信</button></form>';
+}
+function drawChat(){
+  const c = document.getElementById('chat'); if (!c) return;
+  c.replaceChildren(...(chatLog.length ? chatLog : [{r:'a',t:'こんにちは。募集の進み具合や、空いている日、次に何を投稿すればいいかを聞いてください。'}]).map(m => { const d = document.createElement('div'); d.className = 'msg ' + m.r; d.textContent = m.t; return d; }));
+}
+function context(){
+  const t = today();
+  return '今日: ' + t + '\nアカウント: ' + (S.profile.account || '') + '（' + (S.profile.area || '') + '）\n1日に受けられる人数: ' + S.profile.perDay + '人\n\n募集:\n' + (S.goals.map(g => '- ' + g.title + '［' + g.type + '・' + g.status + '］期間 ' + g.start + '〜' + (g.deadline || '締切なし') + (g.status === '募集中' && g.deadline ? '（締切まであと' + left(g.deadline) + '日）' : '') + ' 必要 ' + (g.needed || '未設定') + '人 / 確定 ' + gotOf(g) + '人 / 受付 ' + slotText(g) + ' / 場所 ' + g.place + ' / 対象 ' + (g.target || '指定なし') + ' / 料金 ' + (feeText(g) || '未設定') + ' / お礼 ' + (g.reward || 'なし') + ' / 内容 ' + g.menu + (g.leads.length ? ' / 問い合わせ: ' + g.leads.map(l => l.handle + '(' + l.status + ')').join('、') : '') + (g.status === '募集中' ? ' / 空いている受付日: ' + (upcoming(g, 30).filter(x => !x.full).map(x => x.date + ' ' + rng(x.time, x.end)).join('、') || 'なし') : '')).join('\n') || 'なし') +
+    '\n\n予約（この日は他の人を入れられない）:\n' + (S.bookings.filter(b => b.date >= t).map(b => '- ' + b.date + ' ' + (b.time || '') + ' ' + b.name + 'さん 〔' + ((goalOf(b.goal)||{}).title || '') + '〕').join('\n') || 'なし') +
+    '\n\nお客さん（来店回数・売上）:\n' + (S.customers.map(c => '- ' + c.name + ' ' + kindOf(c) + ' 来店' + visitsOf(c).length + '回 売上' + salesOf(c) + '円 施術: ' + visitsOf(c).map(b => b.date + ' ' + (b.menu||'') + ' ' + (b.amount||0) + '円').join('、')).join('\n') || 'なし') +
+    '\n\n投稿:\n' + (asc(S.posts).reverse().map(p => '- ' + p.date + ' ' + (p.time || '') + ' ' + (SNS[p.sns]||SNS.threads).n + (p.done ? ' 投稿済み' : p.status === 'draft' ? ' 承認待ちの下書き' : ' 予約') + ' 〔' + ((goalOf(p.goal)||{}).title || '募集なし') + '〕 反応: 表示' + (p.views ?? '不明') + ' いいね' + (p.likes ?? '不明') + ' コメント' + (p.comments ?? '不明') + ' 再投稿' + (p.reposts ?? '不明') + (p.images.length ? ' 写真' + p.images.length + '枚' : '') + '\n  本文: ' + (p.text || '').replace(/\n/g,' ')).join('\n') || 'なし');
+}
+function localAnswer(){
+  const act = S.goals.filter(g => g.status === '募集中');
+  return (act.map(g => '・' + g.title + '：確定' + gotOf(g) + '人' + (g.needed ? '／必要' + g.needed + '人' : '（必要人数は未設定）') + (g.deadline ? '、締切まで' + left(g.deadline) + '日' : '、締切なし') + '、問い合わせ' + g.leads.length + '件\n　空いている日：' + (upcoming(g, 14).filter(x => !x.full).map(x => md(x.date)).join('・') || 'なし')).join('\n') || '募集中のものはありません。') + '\n\n（AIにつながっていないため、数字だけをお伝えしています）';
+}
+const RULE = 'あなたは美容師専用の集客アシスタントです。お客さんの来店回数や売上についての質問にも答えます。カット・カラー・ヘアセットなどの練習モデルやオーディションのモデル集めと、そのためのSNS投稿についてだけ答えます。それ以外の話題には「集客に関することだけお手伝いできます」と短く答えてください。下のデータだけを根拠にし、ない情報は作らないでください。予約が入っている日は埋まっているので、空きとして案内しないでください。';
+async function ask(q){
+  q = q.trim(); if (!q) return;
+  chatLog.push({r:'u',t:q}); const a = {r:'a',t:'考えています…'}; chatLog.push(a); drawChat();
+  const c = document.getElementById('chat'); if (c && c.lastChild && c.lastChild.scrollIntoView) c.lastChild.scrollIntoView({block:'end'});
+  if (!sampler) { a.t = localAnswer(); drawChat(); return; }
+  const hist = chatLog.slice(-9,-2).map(m => (m.r === 'u' ? '美容師: ' : 'アシスタント: ') + m.t).join('\n');
+  const prompt = RULE + '\n日本語で、スマホで読みやすく350字以内。足りない人数・締切までの日数・空いている日・投稿の少ない募集や反応の良し悪しを具体的に指摘し、次にやることを1〜3個提案してください。投稿文を頼まれたら、この人の過去の投稿の口調（絵文字の使い方、「〜させていただける方」「お気軽にDM」など）に合わせ、空いている日だけを載せた、そのまま貼れる本文だけを書いてください。マークダウン記号は使わず、箇条書きは「・」で。\n\n' + context() + (hist ? '\n\nこれまでの会話:\n' + hist : '') + '\n\n美容師の質問: ' + q;
+  try {
+    const r = await sampler(prompt, {cache:false, modelTier:'quick', onText: ({text}) => { a.t = text; drawChat(); }});
+    a.t = r.text || a.t;
+  } catch(e) {
+    a.t = (e && e.code === 'rate_limited') ? '少し時間をおいてからもう一度聞いてください。' : localAnswer();
+    if (e && e.code === 'not_granted') sampler = null;
+  }
+  drawChat();
+}
+
+function draftText(g){
+  const L = [], free = upcoming(g, 30).filter(x => !x.full), lim = endOf(g) < hzEnd() ? endOf(g) : hzEnd();
+  L.push('✨' + g.title + '募集✨');
+  L.push((g.place ? g.place + 'にて、' : '') + g.type.replace('・メイク','＆メイク') + 'の方を募集しております！');
+  const s = slotText(g, true); if (s) L.push('📅受付：' + s);
+  if (g.weekly.length && free.length) L.push('　空いている日：' + free.slice(0,8).map(x => md(x.date)).join('・') + '（' + md(lim) + 'までのご案内）');
+  if (g.place) L.push('📍場所：' + g.place);
+  if (g.target) L.push('💇‍♀️対象：' + g.target);
+  if (feeText(g)) L.push('💰料金：' + feeText(g));
+  if (g.reward) L.push('🎁お礼：' + g.reward);
+  if (g.menu) L.push(g.menu + '✨');
+  L.push('少しでも気になる方は、お気軽にDMまたはコメントお待ちしております🙇‍♀️');
+  return L.join('\n');
+}
+function cleanAI(t){ t = String(t || ''); const m = t.match(/```[a-z]*\n([\s\S]*?)```/); if (m) t = m[1]; return t.replace(/```/g, '').replace(/\n+※補足[\s\S]*$/, '').trim(); }
+async function aiDraft(g, ta, btn){
+  if (!sampler) return;
+  const ex = asc(S.posts.filter(p => p.done && p.text && p.sns !== 'instagram')).reverse().slice(0,3).map(p => '---\n' + p.text).join('\n');
+  btn.disabled = true; const keep = ta.value; ta.value = 'AIが書いています…';
+  try {
+    const r = await sampler(RULE + '\n次の募集条件で、SNSにそのまま貼れる募集投稿の本文だけを書いてください。過去の投稿の口調・絵文字・構成に合わせ、条件にないことは書かないでください。コードブロック（```）や補足・説明は付けず、投稿本文だけを返してください。料金はモデルさんが払う金額、お礼はこちらから渡すものです。予約で埋まった日は載せないでください。450字以内。\n\n募集条件:\nタイトル ' + g.title + '\n種類 ' + g.type + '\n受付日時 ' + slotText(g, true) + '\n載せてよい日程の範囲 今日〜' + (endOf(g) < hzEnd() ? endOf(g) : hzEnd()) + '（これより先の日付は書かない）\n空いている日 ' + upcoming(g, 30).filter(x => !x.full).map(x => md(x.date)).join('・') + '\n場所 ' + g.place + '\n対象 ' + (g.target || '指定なし') + '\n料金 ' + (feeText(g) || '未設定') + '\nお礼 ' + (g.reward || 'なし') + '\n内容 ' + g.menu + '\n\n過去の投稿:\n' + ex, {cache:false, modelTier:'quick', onText: ({text}) => { ta.value = text.replace(/```[a-z]*/g, ''); }});
+    ta.value = cleanAI(r.text || keep);
+  } catch(e) { ta.value = keep; toast('AIで書けませんでした'); }
+  btn.disabled = false;
+}
+
+/* ---------- フォーム ---------- */
+const dlg = () => document.getElementById('dlg');
+const openDlg = () => { const d = dlg(); if (!d.open) d.showModal(); d.scrollTop = 0; };
+const tmRow = (a, b, va, vb) => '<div class="tm"><input type="time" name="' + a + '" value="' + esc(va || '') + '" aria-label="開始時刻"><span>〜</span><input type="time" name="' + b + '" value="' + esc(vb || '') + '" aria-label="最終の時刻"></div>';
+const wkRow = (i, r) => '<div class="wk">' + WD.map((w,d) => '<label><input type="checkbox" name="w' + i + '" value="' + d + '"' + (r && r.dow.includes(d) ? ' checked' : '') + '>' + w + '</label>').join('') + tmRow('wt' + i, 'we' + i, r && r.time, r && r.end) + '</div>';
+const yenIn = (name, v, ph) => '<span class="yen"><input type="number" inputmode="numeric" min="0" step="10" name="' + name + '" value="' + esc(v ?? '') + '" placeholder="' + (ph || '例：2880') + '"><span>円</span></span>';
+function feeBox(f){
+  f = f || {};
+  return '<div class="fee"><label>料金の決め方<select name="feeMode" id="feeMode">' + [['','未設定'],['free','無料'],['flat','一律の金額'],['length','長さ別の金額']].map(([k,n]) => '<option value="' + k + '"' + ((f.mode||'') === k ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label>' +
+    '<label data-fm="flat">金額' + yenIn('feeFlat', f.flat) + '</label>' +
+    '<div data-fm="length" class="two" style="grid-template-columns:repeat(3,minmax(0,1fr))"><label>ショート' + yenIn('feeS', f.s, '2610') + '</label><label>ミディアム' + yenIn('feeM', f.m, '2750') + '</label><label>ロング' + yenIn('feeL', f.l, '2880') + '</label></div>' +
+    '<label class="check" data-fm="flat length"><input type="checkbox" name="feeFrom"' + (f.from ? ' checked' : '') + '>「〜」をつける（〜円から）</label></div>';
+}
+function feeToggle(form){ const m = form.elements.feeMode.value; form.querySelectorAll('[data-fm]').forEach(el => el.hidden = !el.dataset.fm.split(' ').includes(m)); }
+function goalForm(g, copy){
+  const n = !g || copy;
+  const base = g ? JSON.parse(JSON.stringify(g)) : {title:'',type:TYPES[0],status:'募集中',start:today(),deadline:addDays(14),needed:0,got:0,place:S.profile.area||'',target:'',price:'',menu:'',topic:'',weekly:[],dates:[],dateTime:'',note:'',leads:[]};
+  if (copy) Object.assign(base, {status:'募集中',start:today(),deadline:addDays(21),got:0,dates:[],leads:[],note:''});
+  const ds = base.dates.map(s => { const x = parse(s); return (x.getMonth()+1) + '/' + x.getDate(); }).join(' ');
+  dlg().innerHTML = '<form class="f" id="gf"><div class="grab"></div><h3>' + (copy ? '再募集（条件を引き継ぎ）' : n ? '募集を追加' : '募集を編集') + '</h3>' +
+    '<label>募集の名前<input name="title" required maxlength="40" value="' + esc(base.title) + '" placeholder="例：12月カラーモデル"></label>' +
+    '<div class="two"><label>種類<select name="type">' + TYPES.map(t => '<option' + (t === base.type ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><label>状態<select name="status">' + ['募集中','終了'].map(t => '<option' + (t === base.status ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label></div>' +
+    '<div class="two"><label>募集開始<input type="date" name="start" required value="' + esc(base.start) + '"></label><label>締切<input type="date" name="deadline" value="' + esc(base.deadline) + '"' + (base.deadline ? '' : ' disabled') + '></label></div>' +
+    '<label class="check"><input type="checkbox" id="nodl"' + (base.deadline ? '' : ' checked') + '>締切なし（ずっと募集する）</label>' +
+    '<div class="two"><label>必要な人数（0は未設定）<input type="number" name="needed" min="0" max="99" value="' + esc(base.needed) + '"></label><label>確定した人数<input type="number" name="got" min="0" max="99" value="' + esc(base.got) + '"></label></div>' +
+    '<h4>受付日時（曜日で決まっている場合）・来店時刻は開始〜最終</h4>' + wkRow(0, base.weekly[0]) + wkRow(1, base.weekly[1]) +
+    '<h4>受付日時（日付で決まっている場合）</h4><label>日付（空白区切り）<input name="dates" value="' + esc(ds) + '" placeholder="例：12/13 12/14"></label><label>来店時刻（開始〜最終）' + tmRow('dateTime', 'dateEnd', base.dateTime, base.dateEnd) + '</label>' +
+    '<label>場所<input name="place" maxlength="80" value="' + esc(base.place) + '"></label>' +
+    '<label>対象<input name="target" maxlength="60" value="' + esc(base.target) + '" placeholder="例：ミディアム〜ロングの方"></label>' +
+    '<h4>料金</h4>' + feeBox(base.fee) + '<label>料金の補足<input name="feeNote" maxlength="120" value="' + esc(base.feeNote || '') + '" placeholder="例：全メニュー75%OFF"></label>' +
+    '<label>お礼<input name="reward" maxlength="120" value="' + esc(base.reward || '') + '" placeholder="例：Ⅲステップトリートメント無料"></label>' +
+    '<label>内容<span class="meta" style="font-weight:500">（1000文字まで）</span><textarea name="menu" maxlength="1000" style="min-height:160px">' + esc(base.menu) + '</textarea></label>' +
+    '<div class="two"><label>Threadsのトピック<input name="topic" maxlength="40" value="' + esc(base.topic) + '"></label><label>メモ<input name="note" maxlength="100" value="' + esc(base.note) + '"></label></div>' +
+    '<div class="acts">' + (n ? '' : '<button type="button" class="btn ghost del" data-del-goal="' + g.id + '">削除</button>') + '<button type="button" class="btn" data-a="close">やめる</button><button class="btn pri">保存</button></div></form>';
+  openDlg(); dlg().scrollTop = 0;
+  const gfm = document.getElementById('gf'); feeToggle(gfm); const nodl = document.getElementById('nodl'); nodl.onchange = () => { gfm.elements.deadline.disabled = nodl.checked; if (!nodl.checked && !gfm.elements.deadline.value) gfm.elements.deadline.value = addDays(30); }; gfm.elements.feeMode.onchange = () => feeToggle(gfm);
+  document.getElementById('gf').onsubmit = e => {
+    e.preventDefault(); const f = new FormData(e.target), yr = f.get('start').slice(0,4);
+    const weekly = [0,1].map(i => ({dow:f.getAll('w' + i).map(Number), time:f.get('wt' + i) || '', end:f.get('we' + i) || ''})).filter(r => r.dow.length);
+    const fm = f.get('feeMode'), fee = {mode:fm, from:!!f.get('feeFrom')}; if (fm === 'flat') fee.flat = num(f.get('feeFlat')); if (fm === 'length') { fee.s = num(f.get('feeS')); fee.m = num(f.get('feeM')); fee.l = num(f.get('feeL')); }
+    const dates = String(f.get('dates')).split(/[\s,、]+/).filter(Boolean).map(t => { const m = t.match(/^(\d{1,2})\/(\d{1,2})$/); return m ? yr + '-' + pad(m[1]) + '-' + pad(m[2]) : (/^\d{4}-\d{2}-\d{2}$/.test(t) ? t : null); }).filter(Boolean);
+    const v = {title:f.get('title').trim(),type:f.get('type'),status:f.get('status'),start:f.get('start'),deadline:document.getElementById('nodl').checked ? '' : (f.get('deadline') || ''),needed:+f.get('needed')||0,got:+f.get('got')||0,weekly,dates,dateTime:f.get('dateTime')||'',dateEnd:f.get('dateEnd')||'',place:f.get('place').trim(),target:f.get('target').trim(),fee,feeNote:f.get('feeNote').trim(),reward:f.get('reward').trim(),price:'',menu:f.get('menu').trim(),topic:f.get('topic').trim(),note:f.get('note').trim()};
+    if (n) S.goals.push(Object.assign({id:uid(),leads:[]}, v)); else Object.assign(g, v);
+    ui.gfilter = v.status === '募集中' ? '募集中' : '終了'; dlg().close(); save(); render(); toast('募集を保存しました');
+  };
+}
+
+async function shrink(file){
+  try {
+    const url = URL.createObjectURL(file), img = await new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ng; i.src = url; });
+    const s = Math.min(1, 1600 / Math.max(img.width, img.height)); if (s === 1 && file.size < 2e6) { URL.revokeObjectURL(url); return file; }
+    const cv = document.createElement('canvas'); cv.width = Math.round(img.width*s); cv.height = Math.round(img.height*s); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+    return await new Promise(r => cv.toBlob(b => r(b || file), 'image/jpeg', .86));
+  } catch(e) { return file; }
+}
+function tagSuggest(g){
+  const used = {}; S.posts.forEach(p => (p.tags||[]).forEach(t => used[t] = (used[t]||0) + 1));
+  const area = (S.profile.area || '').split(/[・\s]/).filter(Boolean).map(x => x + '美容室');
+  return [...new Set([...(g ? TAGSETS[g.type] || [] : []), ...area, '練習モデル', 'サロンモデル', ...Object.keys(used).sort((x,y) => used[y]-used[x])])].slice(0, 14);
+}
+function postForm(p, preset){
+  const n = !p;
+  p = p || Object.assign({sns:'threads',date:ui.sel >= today() ? ui.sel : today(),time:'20:00',goal:(S.goals.find(g => g.status === '募集中')||{}).id||'',topic:'',text:'',media:'',done:false,views:null,likes:null,comments:null,reposts:null,images:[],tpl:'',tags:[]}, preset || {});
+  const imgs = (p.images || []).slice();
+  dlg().innerHTML = '<form class="f" id="pf"><div class="grab"></div><h3>' + (n ? '投稿を予約' : '投稿を編集') + '</h3>' +
+    '<section class="sec"><div class="sech"><span class="req">必須</span>これだけは入れてください</div>' +
+    '<div class="two"><label>SNS<select name="sns">' + Object.keys(SNS).map(k => '<option value="' + k + '"' + (k === p.sns ? ' selected' : '') + '>' + SNS[k].n + '</option>').join('') + '</select></label><label>どの募集か<select name="goal" required><option value="">選んでください</option>' + S.goals.map(g => '<option value="' + g.id + '"' + (g.id === p.goal ? ' selected' : '') + '>' + esc(g.title) + '</option>').join('') + '</select></label></div>' +
+    '<div class="two"><label>投稿する日<input type="date" name="date" required value="' + esc(p.date) + '"' + (p.done ? '' : ' max="' + hzEnd() + '"') + '></label><label>投稿する時刻<input type="time" name="time" value="' + esc(p.time) + '"></label></div>' +
+    '<div id="bodyBox"><label>本文<textarea name="text" id="ptext" maxlength="3000" style="min-height:180px">' + esc(p.sns === 'instagram' ? '' : p.text) + '</textarea></label><div class="meta" id="thcount" style="text-align:right"></div>' +
+    '<button type="button" class="btn sm" id="aibtn" style="margin-top:8px"' + (sampler ? '' : ' hidden') + '>AIで過去の投稿の口調に整える</button></div>' +
+    '<div id="storyBox"><b style="font-size:14px">ストーリー画像</b><div id="pstory"></div><button type="button" class="btn sm wide" id="psave" style="margin-top:10px">この画像を保存</button></div>' +
+    '</section>' +
+    '<section class="sec opt"><div class="sech"><span class="optl">任意</span>あれば入れてください</div>' +
+    '<label id="noteBox">メモ（ストーリーには載りません）<input name="note" id="pnote" maxlength="60" value="' + esc(p.sns === 'instagram' ? p.text : '') + '" placeholder="例：夜の部の告知"></label>' +
+    '<label>ハッシュタグ<input name="tags" id="ptags" value="' + esc(tagStr(p.tags)) + '" placeholder="#カットモデル #名古屋美容室"></label><div class="chips wrap" id="tagChips"></div>' +
+    '<div><b style="font-size:14px">写真</b><span class="meta">　写真を使うテンプレには1枚目が入ります</span><div id="phbox"></div></div>' +
+    '<div class="two" id="topicRow"><label>Threadsのトピック<input name="topic" maxlength="40" value="' + esc(p.topic || ((goalOf(p.goal)||{}).topic) || '') + '"></label><label>添付メモ<input name="media" maxlength="80" value="' + esc(p.media) + '" placeholder="例：仕上がり写真2枚"></label></div>' +
+    '</section>' +
+    '<section class="sec opt"><div class="sech"><span class="optl">任意</span>投稿したあとに記録</div>' +
+    '<label class="check"><input type="checkbox" name="done"' + (p.done ? ' checked' : '') + '>投稿済み</label>' +
+    '<div class="four">' + [['views','表示'],['likes','いいね'],['comments','コメント'],['reposts','再投稿']].map(([k,l]) => '<label>' + l + '<input type="number" min="0" name="' + k + '" value="' + esc(p[k] ?? '') + '"></label>').join('') + '</div>' +
+    '</section>' +
+    '<div class="acts">' + (n ? '' : '<button type="button" class="btn ghost del" data-del-post="' + p.id + '">削除</button>') + '<button type="button" class="btn" data-a="close">やめる</button><button class="btn pri">' + (p.status === 'draft' ? '承認して予約' : '保存') + '</button></div></form>';
+  openDlg(); dlg().scrollTop = 0;
+  const form = document.getElementById('pf'), ta = document.getElementById('ptext'), nt = document.getElementById('pnote'), tg = document.getElementById('ptags');
+  let busy = 0, sm = null; const st0 = storyOpts(p.story ? Object.assign({}, p.story) : {tpl: TPL.some(t => t.id === p.tpl) ? p.tpl : undefined}, goalOf(p.goal));
+  const g = () => goalOf(form.elements.goal.value);
+  const drawPh = () => { document.getElementById('phbox').innerHTML = thumbs(imgs, true) + (busy ? '<p class="meta">写真を保存しています…</p>' : ''); const fi = document.getElementById('phin'); if (fi) fi.onchange = upload; };
+  const thc = () => { const el = document.getElementById('thcount'); if (!el) return; if (form.elements.sns.value !== 'threads') { el.textContent = ''; return; } const n = thLen(withTags({text:ta.value.trim(), tags:parseTags(tg.value)})); el.innerHTML = 'Threads：本文＋ハッシュタグ <b style="color:' + (n > 500 ? 'var(--acc)' : 'inherit') + '">' + n + '</b> / 500文字'; };
+  const drawTags = () => { const cur = parseTags(tg.value); document.getElementById('tagChips').innerHTML = tagSuggest(g()).map(t => '<button type="button" class="chip" data-tg="' + esc(t) + '" aria-pressed="' + cur.includes(t) + '">#' + esc(t) + '</button>').join(''); };
+  const isStory = () => form.elements.sns.value === 'instagram';
+  const redraw = () => { if (!isStory()) return; if (!sm) sm = mountStory(document.getElementById('pstory'), st0, g, () => imgs); else sm.refresh(); };
+  const timeReq = () => { form.elements.time.required = !form.elements.done.checked; };
+  const mode = () => { const st = isStory(); document.getElementById('storyBox').hidden = !st; document.getElementById('bodyBox').hidden = st; document.getElementById('noteBox').hidden = !st; document.getElementById('topicRow').hidden = st; ta.required = !st; redraw(); };
+  async function upload(e){
+    const files = [...e.target.files].slice(0, 10); if (!files.length || !assets) return; busy++; drawPh();
+    for (const f of files) { try { const b = await shrink(f); const r = await assets.upload(b); imgs.push({id:r.id, url:r.url || '/_blob/' + r.id}); } catch(err) { toast('写真を保存できませんでした'); } }
+    busy--; drawPh(); redraw();
+  }
+  form.addEventListener('click', e => { const b = e.target.closest('[data-rm-img],[data-tg]'); if (!b) return; e.stopPropagation();
+    if (b.dataset.tg) { const cur = parseTags(tg.value), t = b.dataset.tg; tg.value = tagStr(cur.includes(t) ? cur.filter(x => x !== t) : cur.concat(t)); drawTags(); thc(); }
+    else { imgs.splice(+b.dataset.rmImg, 1); drawPh(); redraw(); } });
+  form.elements.sns.onchange = () => { mode(); thc(); }; ta.addEventListener('input', thc); tg.addEventListener('input', thc); form.elements.goal.onchange = () => { redraw(); drawTags(); }; 
+  tg.onchange = () => { tg.value = tagStr(parseTags(tg.value)); drawTags(); }; form.elements.done.onchange = timeReq;
+  document.getElementById('psave').onclick = () => { redraw(); saveCanvas(sm.cv, 'story-' + form.elements.date.value + '.png'); };
+  document.getElementById('aibtn').onclick = e => { const gg = g(); if (!gg) return toast('先に募集を選んでください'); aiDraft(gg, ta, e.currentTarget); };
+  drawPh(); drawTags(); timeReq(); mode(); thc();
+  form.onsubmit = e => {
+    e.preventDefault(); if (busy) return toast('写真の保存が終わるまでお待ちください');
+    const f = new FormData(form), st = isStory();
+    const v = {sns:f.get('sns'),date:f.get('date'),time:f.get('time')||'',goal:f.get('goal'),text:(st ? f.get('note') : f.get('text')).trim(),tags:parseTags(f.get('tags')),topic:st ? '' : f.get('topic').trim(),media:f.get('media').trim(),done:!!f.get('done'),views:num(f.get('views')),likes:num(f.get('likes')),comments:num(f.get('comments')),reposts:num(f.get('reposts')),images:imgs,tpl:st ? st0.tpl : '',story:st ? Object.assign({}, st0) : null};
+    if (!v.text && !st) return toast('本文を入れてください');
+    if (v.sns === 'threads' && thLen(withTags(v)) > 500) return toast('Threadsは500文字までです。本文かハッシュタグを短くしてください');
+    if (!v.done && v.date > hzEnd()) return toast(md(hzEnd()) + 'より先の日には予約投稿できません（' + hzName() + '）');
+    v.status = 'approved'; const wasDraft = p.status === 'draft';
+    if (n) S.posts.push(Object.assign({id:uid()}, v)); else Object.assign(p, v);
+    if (wasDraft) { ui.sel = v.date; ui.month = v.date.slice(0,7); dlg().close(); save(); render(); toast('承認して予約しました'); return; }
+    ui.sel = v.date; ui.month = v.date.slice(0,7); dlg().close(); save(); render(); toast(n ? '投稿を予約しました' : '保存しました');
+  };
+}
+
+function bookForm(b, after){
+  const n = !b || !b.id;
+  b = Object.assign({goal:(S.goals.find(g => g.status === '募集中')||{}).id||'', date:'', time:'', name:'', sns:'threads', note:'', leadId:''}, b || {});
+  const act = S.goals.filter(g => g.status === '募集中').concat(S.goals.filter(g => g.status !== '募集中' && g.id === b.goal));
+  dlg().innerHTML = '<form class="f" id="bf"><div class="grab"></div><h3>' + (n ? '予約を入れる' : '予約を変更') + '</h3>' +
+    '<label>どの募集か<select name="goal">' + act.map(g => '<option value="' + g.id + '"' + (g.id === b.goal ? ' selected' : '') + '>' + esc(g.title) + '</option>').join('') + '</select></label>' +
+    '<div><b style="font-size:14px">空いている受付日</b><div class="chips wrap" id="slotChips" style="margin-top:6px"></div></div>' +
+    '<div class="two"><label>日付<input type="date" name="date" required value="' + esc(b.date) + '"></label><label>時刻<input type="time" name="time" value="' + esc(b.time) + '"></label></div>' +
+    '<div id="bwarn"></div>' +
+    '<div class="two"><label>お名前・アカウント<input name="name" required maxlength="40" list="custlist" autocomplete="off" value="' + esc(b.name) + '" placeholder="例：ruka_0216rm"><datalist id="custlist">' + S.customers.map(c => '<option value="' + esc(c.name) + '"></option>').join('') + '</datalist></label><label>どこから<select name="sns">' + Object.keys(SNS).map(k => '<option value="' + k + '"' + (k === b.sns ? ' selected' : '') + '>' + SNS[k].n + '</option>').join('') + '<option value="other"' + (b.sns === 'other' ? ' selected' : '') + '>その他</option></select></label></div>' +
+    '<div id="ckind" class="meta"></div>' +
+    '<label>メモ<input name="note" maxlength="100" value="' + esc(b.note) + '" placeholder="例：ロング、レイヤー希望"></label>' +
+    '<div class="acts">' + (n ? '' : '<button type="button" class="btn ghost del" data-del-book="' + b.id + '">取り消す</button>') + '<button type="button" class="btn" data-a="close">やめる</button><button class="btn dark">予約を保存</button></div></form>';
+  openDlg(); dlg().scrollTop = 0;
+  const form = document.getElementById('bf'), E = form.elements;
+  const others = s => booksOn(s).filter(x => x.id !== b.id);
+  const chips = () => { const g = goalOf(E.goal.value); const list = g ? upcoming(g, 21) : [];
+    document.getElementById('slotChips').innerHTML = list.length ? list.map(x => { const taken = others(x.date).length >= S.profile.perDay; return '<button type="button" class="chip' + (taken ? ' taken' : '') + '" data-pick="' + x.date + '|' + esc(x.time) + '"' + (taken ? ' disabled' : '') + ' aria-pressed="' + (E.date.value === x.date) + '">' + md(x.date) + (x.time ? ' ' + esc(rng(x.time, x.end)) : '') + (taken ? ' 予約済み' : '') + '</button>'; }).join('') : '<span class="meta">これからの受付日がありません。日付を直接入れてください。</span>'; };
+  const check = () => { const s = E.date.value, w = document.getElementById('bwarn'); if (!s) { w.innerHTML = ''; return; }
+    const o = others(s), g = goalOf(E.goal.value), msgs = [];
+    if (o.length >= S.profile.perDay) msgs.push(md(s) + 'はすでに ' + o.map(x => esc(x.name) + 'さん（' + esc(x.time || '時刻未定') + '）').join('、') + ' の予約があります。');
+    if (g && !slotFor(g, s)) msgs.push('この日は「' + esc(g.title) + '」の受付日ではありません。');
+    w.innerHTML = msgs.length ? '<div class="warn">' + msgs.join('<br>') + (o.length >= S.profile.perDay ? '<label class="check" style="margin-top:8px;color:var(--ink)"><input type="checkbox" name="force">それでも入れる</label>' : '') + '</div>' : '';
+    chips(); };
+  form.addEventListener('click', e => { const c = e.target.closest('[data-pick]'); if (!c) return; e.stopPropagation(); const [d,t] = c.dataset.pick.split('|'); E.date.value = d; if (t) E.time.value = t; check(); });
+  E.goal.onchange = () => { chips(); check(); }; E.date.onchange = () => { const g = goalOf(E.goal.value), x = g && slotFor(g, E.date.value); if (x && x.time && !E.time.value) E.time.value = x.time; check(); };
+  const ck = () => { const c = S.customers.find(x => x.name === E.name.value.trim()); document.getElementById('ckind').innerHTML = !E.name.value.trim() ? '' : c ? kindTag(c) + ' 来店' + visitsOf(c).length + '回・これまでの売上 ' + yen(salesOf(c)) : '<span class="kd new">初回</span> 新しいお客さんとしてリストに追加されます'; if (c && n && !b.sns) E.sns.value = c.sns; };
+  E.name.oninput = ck; ck();
+  chips(); check();
+  form.onsubmit = e => {
+    e.preventDefault(); const f = new FormData(form), s = f.get('date');
+    if (others(s).length >= S.profile.perDay && !f.get('force')) { check(); toast('この日はすでに予約で埋まっています'); return; }
+    const c = findOrMakeCust(f.get('name'), f.get('sns'));
+    const v = {goal:f.get('goal'), date:s, time:f.get('time') || '', name:c.name, cust:c.id, sns:f.get('sns'), note:f.get('note').trim(), leadId:b.leadId || ''};
+    if (n) S.bookings.push(Object.assign({id:uid(), done:false}, v)); else Object.assign(S.bookings.find(x => x.id === b.id), v);
+    if (after) after(); ui.sel = s; ui.month = s.slice(0,7); dlg().close(); save(); render(); toast(md(s) + ' に予約を入れました');
+  };
+}
+function leadForm(g){
+  dlg().innerHTML = '<form class="f" id="lf"><div class="grab"></div><h3>問い合わせを記録</h3><p class="meta" style="margin:0">' + esc(g.title) + '</p>' +
+    '<div class="two"><label>アカウント名<input name="handle" required maxlength="40" placeholder="例：ruka_0216rm"></label><label>どこから<select name="sns">' + Object.keys(SNS).map(k => '<option value="' + k + '">' + SNS[k].n + '</option>').join('') + '<option value="other">その他（紹介・LINE・店頭など）</option></select></label></div>' +
+    '<label>日付<input type="date" name="date" value="' + today() + '"></label><label>メモ<input name="note" maxlength="100" placeholder="例：12/3の17:30希望"></label>' +
+    '<div class="acts"><button type="button" class="btn" data-a="close">やめる</button><button class="btn pri">記録</button></div></form>';
+  openDlg();
+  document.getElementById('lf').onsubmit = e => {
+    e.preventDefault(); const f = new FormData(e.target);
+    g.leads.push({id:uid(),handle:f.get('handle').trim(),sns:f.get('sns'),date:f.get('date'),note:f.get('note').trim(),status:'問い合わせ'});
+    dlg().close(); save(); render(); toast('問い合わせを記録しました');
+  };
+}
+
+/* ---------- 操作 ---------- */
+document.addEventListener('click', async e => {
+  const th = e.target.closest('a[data-th]'); if (th) { ui.pending = th.dataset.th; setTimeout(render, 600); return; }
+  const t = e.target.closest('button,[data-edit-post],[data-more]'); if (!t || t.disabled) return;
+  const d = t.dataset;
+  if ('more' in d) { t.classList.toggle('full'); return; }
+  if (d.viewImg) return showImg(d.viewImg);
+  if (d.day) { ui.sel = d.day; if (d.day.slice(0,7) !== ui.month) ui.month = d.day.slice(0,7); render(); return; }
+  if (d.mon) { const [y,m] = ui.month.split('-').map(Number); const x = new Date(y, m-1+(+d.mon), 1); ui.month = x.getFullYear() + '-' + pad(x.getMonth()+1); render(); return; }
+  if (d.inc || d.dec) { const g = goalOf(d.inc || d.dec); g.got = Math.max(0, gotOf(g) + (d.inc ? 1 : -1)); save(); render(); return; }
+  if (d.editGoal) return goalForm(goalOf(d.editGoal));
+  if (d.again) return goalForm(goalOf(d.again), true);
+  if (d.addLead) return leadForm(goalOf(d.addLead));
+  if (d.bookGoal) return bookForm({goal:d.bookGoal});
+  if (d.editBook) return bookForm(S.bookings.find(b => b.id === d.editBook));
+  if (d.cust) { const c = custOf(d.cust); if (c) custSheet(c); return; }
+  if (d.editCust) return custForm(custOf(d.editCust));
+  if (d.bookCust) { const c = custOf(d.bookCust); return bookForm({name:c.name, sns:c.sns}); }
+  if (d.visit) return visitForm(S.bookings.find(b => b.id === d.visit));
+  if (d.undoVisit) { const b = S.bookings.find(x => x.id === d.undoVisit); b.done = false; save(); render(); const c = custOf(b.cust); if (c) custSheet(c); else dlg().close(); return; }
+  if (d.delCust) { if (!t.dataset.sure) { t.dataset.sure = '1'; t.textContent = 'もう一度押すと削除'; return; } S.customers = S.customers.filter(c => c.id !== d.delCust); S.bookings.forEach(b => { if (b.cust === d.delCust) b.cust = ''; }); dlg().close(); save(); render(); toast('削除しました'); return; }
+  if (d.cf) { ui.cf = d.cf; render(); return; }
+  if (d.cs) { ui.cs = d.cs; render(); return; }
+  if (d.delBook) { const b = S.bookings.find(x => x.id === d.delBook); if (!t.dataset.sure) { t.dataset.sure = '1'; t.textContent = 'もう一度押すと取り消し'; return; }
+    S.bookings = S.bookings.filter(x => x.id !== b.id); if (b.leadId) S.goals.forEach(g => g.leads.forEach(l => { if (l.id === b.leadId && l.status === '確定') l.status = '日程調整中'; }));
+    if (dlg().open) dlg().close(); save(); render(); toast('予約を取り消しました'); return; }
+  if (d.ls) { const [gid,lid] = d.ls.split('|'), g = goalOf(gid), l = g.leads.find(x => x.id === lid), nx = LS[(LS.indexOf(l.status)+1) % LS.length];
+    if (nx === '確定' && !S.bookings.some(b => b.leadId === l.id)) return bookForm({goal:gid, name:l.handle, sns:l.sns, leadId:l.id}, () => { l.status = '確定'; });
+    if (nx === 'キャンセル') { const had = S.bookings.some(b => b.leadId === l.id); S.bookings = S.bookings.filter(b => b.leadId !== l.id); if (had) toast('予約も取り消しました'); }
+    l.status = nx; save(); render(); return; }
+  if (d.draft) { const g = goalOf(d.draft); return postForm(null, {goal:g.id, topic:g.topic, text:draftText(g), tags:(TAGSETS[g.type]||[]).slice(0,2)}); }
+  if (d.story) return storyDialog(goalOf(d.story));
+  if (d.storyPost) { const p = S.posts.find(x => x.id === d.storyPost), g = goalOf(p.goal); if (!g) return toast('先に募集を選んでください'); return storyDialog(g, p); }
+  if (d.reuse) { const p = S.posts.find(x => x.id === d.reuse); return postForm(null, {sns:p.sns, goal:p.goal, topic:p.topic, text:p.text, media:p.media, images:p.images.slice(), tpl:p.tpl, story:p.story ? Object.assign({}, p.story) : null, tags:(p.tags||[]).slice()}); }
+  if (d.editPost) return postForm(S.posts.find(p => p.id === d.editPost));
+  if (d.delGoal) { S.goals = S.goals.filter(g => g.id !== d.delGoal); S.posts.forEach(p => { if (p.goal === d.delGoal) p.goal = ''; }); dlg().close(); save(); render(); toast('削除しました'); return; }
+  if (d.delPost) { S.posts = S.posts.filter(p => p.id !== d.delPost); dlg().close(); save(); render(); toast('削除しました'); return; }
+  if (d.retry) return retryQueue(d.retry);
+  if (d.force) { const p = S.posts.find(x => x.id === d.force); p.forceAuto = true; save(); toast('10分以内に自動で投稿します'); render(); return; }
+  if (d.approve) { const p = S.posts.find(x => x.id === d.approve); p.status = 'approved'; save(); render(); toast(md(p.date) + ' ' + (p.time || '') + ' に予約しました'); return; }
+  if (d.rework) return reworkForm(S.posts.find(x => x.id === d.rework));
+  if (d.reject) { if (!t.dataset.sure) { t.dataset.sure = '1'; t.textContent = 'もう一度で削除'; return; } S.posts = S.posts.filter(x => x.id !== d.reject); save(); render(); toast('却下しました'); return; }
+  if (d.aiq) { ui.aireq = d.aiq; render(); const ta = document.getElementById('aireq'); if (ta) ta.focus(); return; }
+  if (d.done) { const p = S.posts.find(x => x.id === d.done); p.done = true; if (!p.time) p.time = new Date().toTimeString().slice(0,5); if (ui.pending === d.done) ui.pending = null; save(); render(); toast('投稿済みにしました'); return; }
+  if (d.copy) { const p = S.posts.find(x => x.id === d.copy); try { await navigator.clipboard.writeText(withTags(p)); toast(p.tags && p.tags.length ? '本文とハッシュタグをコピーしました' : '本文をコピーしました'); } catch(err) { toast('コピーできませんでした。本文を長押しして選んでください'); } return; }
+  if (d.f) { ui.filter = d.f; render(); return; }
+  if (d.gf) { ui.gfilter = d.gf; render(); return; }
+  if (d.q) { ask(d.q); return; }
+  switch (d.a) {
+    case 'new-goal': return goalForm(null);
+    case 'new-cust': return custForm(null);
+    case 'new-post': return postForm(null);
+    case 'new-book': return bookForm({date: ui.sel >= today() ? ui.sel : ''});
+    case 'book-here': { const x = slotsOn(ui.sel)[0]; return bookForm({goal: x ? x.g.id : undefined, date: ui.sel, time: x ? x.time : ''}); }
+    case 'tpls': case 'tpls-from-form': return tplDialog();
+    case 'ai-go': return aiGenerate();
+    case 'approve-all': { const ds = S.posts.filter(p => p.status === 'draft' && !(p.sns === 'threads' && thLen(withTags(p)) > 500)); ds.forEach(p => p.status = 'approved'); save(); render(); return toast(ds.length + '件を承認して予約しました'); }
+    case 'ai-open': dlg().close(); ui.view = 'posts'; location.hash = 'posts'; setTimeout(() => { const ta = document.getElementById('aireq'); if (ta) { ta.scrollIntoView({block:'center'}); ta.focus(); } }, 300); return;
+    case 'th-connect': case 'th-disconnect': case 'logout': case 'export': return settingsAction(d.a);
+    case 'pend-clear': ui.pending = null; return render();
+    case 'go-today': ui.month = today().slice(0,7); ui.sel = today(); return render();
+    case 'fab': return addSheet();
+    case 'close': return dlg().close();
+  }
+});
+function addSheet(){
+  const it = (a, ic, c, t, sub) => '<button class="sheetbtn" data-a="' + a + '"><span class="ic" style="background:' + c + '">' + ic + '</span><span>' + t + '<small>' + sub + '</small></span></button>';
+  dlg().innerHTML = '<div class="f"><div class="grab"></div><h3>追加する</h3>' +
+    it('new-book', PERSON, 'var(--band)', '予約を入れる', '日付が決まったモデルさん') +
+    it('ai-open', '✦', '#7f9a74', 'AIに依頼', '投稿の下書きを作ってもらう') +
+    it('new-post', '✎', '#b48a7a', '投稿を予約', 'Threads・インスタストーリーなど') +
+    it('new-goal', '＋', '#9b8f86', '募集を追加', '新しいモデル募集の条件') +
+    it('new-cust', '☺', '#c7aba5', 'お客さんを追加', '予約前の方も登録できます') +
+    '<div class="acts"><button class="btn" data-a="close">閉じる</button></div></div>';
+  openDlg();
+}
+document.addEventListener('touchstart', e => { const c = e.target.closest && e.target.closest('#cal'); if (c) { ui._tx = e.touches[0].clientX; ui._ty = e.touches[0].clientY; } else ui._tx = null; }, {passive:true});
+document.addEventListener('touchend', e => { if (ui._tx == null) return; const dx = e.changedTouches[0].clientX - ui._tx, dy = e.changedTouches[0].clientY - ui._ty; ui._tx = null;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { const [y,m] = ui.month.split('-').map(Number); const x = new Date(y, m-1+(dx < 0 ? 1 : -1), 1); ui.month = x.getFullYear() + '-' + pad(x.getMonth()+1); render(); } }, {passive:true});
+document.addEventListener('input', e => { if (e.target.id === 'aireq') { ui.aireq = e.target.value; return; } if (e.target.id === 'cq') { ui.cq = e.target.value; const pos = e.target.selectionStart; render(); const el = document.getElementById('cq'); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch(x) {} } } });
+document.addEventListener('change', e => { if (e.target.id === 'aisns') { ui.aisns = e.target.value; return; } if (e.target.id === 'ain') { ui.ain = e.target.value; return; } if (e.target.id === 'horizon') { S.profile.horizon = e.target.value; save(); render(); toast(hzName() + 'に変更しました'); return; } if (e.target.id === 'perday') { S.profile.perDay = +e.target.value || 1; save(); render(); } });
+document.addEventListener('submit', e => { if (e.target.id === 'ask') { e.preventDefault(); const i = document.getElementById('q'); const v = i.value; i.value = ''; ask(v); } });
+
+document.addEventListener('close', e => { if (e.target.id === 'dlg' && pendingSave) { pendingSave = false; save(); } }, true);
+function route(){ if (!S) return; const h = location.hash.slice(1).split('?')[0]; ui.view = h === 'settings' || VIEWS.some(v => v[0] === h) ? h : (h ? 'calendar' : ui.view); render(); }
+window.addEventListener('hashchange', route);
+boot();
+}
+</script>
+</body>
+</html>

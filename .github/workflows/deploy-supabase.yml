@@ -1,0 +1,39 @@
+# データベースの変更とサーバー処理（Edge Functions）を Supabase に反映する
+name: サーバーを反映
+
+on:
+  push:
+    branches: [main]
+    paths: ["supabase/**", ".github/workflows/deploy-supabase.yml"]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: プロジェクトにつなぐ
+        run: supabase link --project-ref "$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+      - name: テーブルを作る・更新する
+        run: supabase db push --password "$SUPABASE_DB_PASSWORD"
+      - name: 秘密の設定を入れる
+        env:
+          THREADS_APP_ID: ${{ secrets.THREADS_APP_ID }}
+          THREADS_APP_SECRET: ${{ secrets.THREADS_APP_SECRET }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          supabase secrets set --project-ref "$PROJECT_REF" \
+            THREADS_APP_ID="$THREADS_APP_ID" \
+            THREADS_APP_SECRET="$THREADS_APP_SECRET" \
+            CRON_SECRET="$CRON_SECRET" \
+            APP_URL="$APP_URL"
+      - name: サーバー処理を反映
+        run: supabase functions deploy --project-ref "$PROJECT_REF"
