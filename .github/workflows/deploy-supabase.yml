@@ -23,8 +23,7 @@ jobs:
         run: supabase link --project-ref "$PROJECT_REF"
       - name: テーブルを作る・更新する
         run: |
-          # CLI の版によって「つないだプロジェクトへ反映」の指定が --remote / --linked と違うため両方試す
-          supabase db push --remote --password "$SUPABASE_DB_PASSWORD" || supabase db push --linked --password "$SUPABASE_DB_PASSWORD"
+          supabase db push --remote --yes --password "$SUPABASE_DB_PASSWORD"
       - name: 秘密の設定を入れる
         env:
           THREADS_APP_ID: ${{ secrets.THREADS_APP_ID }}
