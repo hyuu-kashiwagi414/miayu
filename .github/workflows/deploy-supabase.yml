@@ -31,10 +31,10 @@ jobs:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           APP_URL: ${{ vars.APP_URL }}
         run: |
-          supabase secrets set --project-ref "$PROJECT_REF" \
+          supabase secrets set --remote="$PROJECT_REF" --yes \
             THREADS_APP_ID="$THREADS_APP_ID" \
             THREADS_APP_SECRET="$THREADS_APP_SECRET" \
             CRON_SECRET="$CRON_SECRET" \
             APP_URL="$APP_URL"
       - name: サーバー処理を反映
-        run: supabase functions deploy --project-ref "$PROJECT_REF"
+        run: supabase functions deploy --remote="$PROJECT_REF" --yes
