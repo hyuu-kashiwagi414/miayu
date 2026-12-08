@@ -65,7 +65,10 @@ export function handle(fn: (req: Request) => Promise<Response>) {
       return await fn(req);
     } catch (e) {
       const status = e instanceof HttpError ? e.status : 500;
-      const message = e instanceof Error ? e.message : String(e);
+      const o = e as Record<string, unknown>;
+      const message = e instanceof Error ? e.message
+        : (o && typeof o === "object") ? [o.message, o.details, o.hint, o.code].filter(Boolean).join(" / ") || JSON.stringify(o)
+        : String(e);
       if (status === 500) console.error(e);
       return json({ error: message }, status);
     }
