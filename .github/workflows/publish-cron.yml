@@ -19,7 +19,7 @@ jobs:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
           if [ -z "$SUPABASE_URL" ] || [ -z "$CRON_SECRET" ]; then echo "まだ設定が入っていないのでスキップします"; exit 0; fi
-          curl -fsS -X POST "$SUPABASE_URL/functions/v1/publish-due" \
+          curl -sS --fail-with-body -X POST "$SUPABASE_URL/functions/v1/publish-due" \
             -H "x-cron-secret: $CRON_SECRET" \
             -H "apikey: $SUPABASE_ANON_KEY" \
             -H "Content-Type: application/json" -d '{}'

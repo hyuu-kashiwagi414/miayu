@@ -21,12 +21,25 @@ export function env(name: string, required = true): string {
 }
 
 function serviceKey(): string {
-  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SERVICE_ROLE_KEY") || "";
+  // 古いプロジェクトは SUPABASE_SERVICE_ROLE_KEY、新しいプロジェクトは SUPABASE_SECRET_KEYS（JSON）で渡される
+  let k = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SUPABASE_SECRET_KEY") || Deno.env.get("SERVICE_ROLE_KEY") || "";
+  if (!k) {
+    const raw = Deno.env.get("SUPABASE_SECRET_KEYS");
+    if (raw) {
+      try {
+        const o = JSON.parse(raw);
+        k = typeof o === "string" ? o : (o.default || Object.values(o)[0] || "") as string;
+      } catch { k = raw; }
+    }
+  }
+  return k;
 }
 
 /** service role で動くクライアント（RLSを越えてトークン等を扱う。サーバー内でのみ使う） */
 export function admin(): SupabaseClient {
-  return createClient(env("SUPABASE_URL"), serviceKey() || env("SUPABASE_SERVICE_ROLE_KEY"), {
+  const key = serviceKey();
+  if (!key) throw new Error("サーバー用の鍵（SUPABASE_SERVICE_ROLE_KEY / SUPABASE_SECRET_KEYS）が見つかりません");
+  return createClient(env("SUPABASE_URL"), key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
