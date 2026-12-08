@@ -40,6 +40,8 @@ jobs:
         run: supabase functions deploy --remote="$PROJECT_REF" --yes
       - name: 動作チェック（結果を表示するだけ）
         continue-on-error: true
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
           sleep 10
           curl -sS -X POST "https://$PROJECT_REF.supabase.co/functions/v1/publish-due" \
