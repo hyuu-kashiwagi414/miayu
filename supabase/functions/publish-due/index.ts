@@ -69,7 +69,7 @@ async function refreshTokens(db: ReturnType<typeof admin>) {
 }
 
 Deno.serve(handle(async (req) => {
-  if (req.headers.get("x-cron-secret") !== env("CRON_SECRET")) throw new HttpError(401, "unauthorized");
+  if ((req.headers.get("x-cron-secret") || "").trim() !== env("CRON_SECRET").trim()) throw new HttpError(401, "unauthorized");
   const db = admin();
   const now = new Date().toISOString();
 
